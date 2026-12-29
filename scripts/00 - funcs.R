@@ -300,21 +300,21 @@ bootstrap_roc <- function(splits) {
 #
 # Purpose:
 #   - Generates a calibration plot for three models (Logistic reg, LASSO, XGBoost)
-#     either on the training or test data. Optionally applies Platt scaling (via
-#     isotonic regression) for recalibration.
+#     either on the training or test data. Optionally applies isotonic
+#     regression for recalibration.
 #
 # Arguments:
 #   - final_fit: A list of fitted models used to generate predictions on test data.
 #   - train_fit: A list of fitted models used to generate predictions on training data.
 #   - split: A character string, either "train" or "test", indicating which dataset's
 #            predictions to plot.
-#   - plat: A boolean flag indicating whether to apply Platt scaling (isotonic recalibration).
+#   - plat: A boolean flag indicating whether to apply isotonic recalibration.
 #
 # Details:
 #   - Depending on the 'split' and 'plat' parameters, the function collects predictions,
 #     optionally applies calibration adjustments, and labels each model accordingly.
 #   - Nested helper functions (coef_int and coef_slope) compute the intercept and slope
-#     from a simple linear regression of observed outcomes on predictions, which are used
+#     from logistic regression of observed outcomes on the logit of predictions, which are used
 #     for annotating the plot.
 #
 # Returns:
@@ -328,7 +328,7 @@ cal_plot_three <- function(
 ) {
   if (split == "train") {
     if (plat) {
-      # For training set with Platt scaling: adjust predictions using isotonic calibration.
+      # For training set with recalibration: adjust predictions using isotonic calibration.
       df <- bind_rows(
         train_fit[[1]] %>%
           collect_predictions() %>%
@@ -361,7 +361,7 @@ cal_plot_three <- function(
     }
   } else if (split == "test") {
     if (plat) {
-      # For test set with Platt scaling: apply calibration based on the training models.
+      # For test set with recalibration: apply calibration based on the training models.
       df <- bind_rows(
         final_fit[[1]] %>%
           collect_predictions() %>%
@@ -395,19 +395,19 @@ cal_plot_three <- function(
   }
 
   # Nested helper function: coef_int
-  # Computes the intercept of the linear model regressing observed outcome on predictions.
+  # Computes calibration-in-the-large (logistic model with the logit prediction as offset).
   coef_int <- function(y, x) {
-    z = tibble(x = x, y = y)
-    lm_cal <- lm(y ~ x, data = z)
-    return(round(lm_cal$coefficients[1], 2))
+    z = tibble(lp = qlogis(pmin(pmax(x, 1e-6), 1 - 1e-6)), y = y) # logit, protected from 0/1
+    glm_cal <- glm(y ~ offset(lp), family = binomial(), data = z)
+    return(round(glm_cal$coefficients[1], 2))
   }
 
   # Nested helper function: coef_slope
-  # Computes the slope of the linear model regressing observed outcome on predictions.
+  # Computes the calibration slope (logistic model on the logit of the prediction).
   coef_slope <- function(y, x) {
-    z = tibble(x = x, y = y)
-    lm_cal <- lm(y ~ x, data = z)
-    return(round(lm_cal$coefficients[2], 2))
+    z = tibble(lp = qlogis(pmin(pmax(x, 1e-6), 1 - 1e-6)), y = y) # logit, protected from 0/1
+    glm_cal <- glm(y ~ lp, family = binomial(), data = z)
+    return(round(glm_cal$coefficients[2], 2))
   }
 
   # Compute regression coefficients for annotations on the calibration plot.
@@ -423,10 +423,10 @@ cal_plot_three <- function(
       inx = c(2, 1, 3)
     )
 
-  # Define a title for the plot based on whether Platt scaling is applied.
+  # Define a title for the plot based on whether recalibration is applied.
   title <- ifelse(
     plat,
-    paste("Calibration plot -", split, "set - platt scaling"),
+    paste("Calibration plot -", split, "set - isotonic recalibration"),
     paste("Calibration plot -", split, "set")
   )
 
@@ -476,7 +476,7 @@ cal_plot_three <- function(
 #   - final_fit: A list of fitted models for the test data.
 #   - train_fit: A list of fitted models for the training data.
 #   - split: A character string ("train" or "test") indicating the dataset to use.
-#   - plat: A boolean flag indicating whether to use Platt scaling adjustments.
+#   - plat: A boolean flag indicating whether to use SCAM recalibration.
 #
 # Details:
 #   - The function first fits three separate SCAM models (one for each prediction model)
@@ -515,7 +515,7 @@ cal_scam_plot <- function(
 
   if (split == "train") {
     if (plat) {
-      # For training set with Platt scaling: apply SCAM predictions.
+      # For training set with recalibration: apply SCAM predictions.
       df <- bind_rows(
         train_fit[[1]] %>%
           collect_predictions() %>%
@@ -542,7 +542,7 @@ cal_scam_plot <- function(
     }
   } else if (split == "test") {
     if (plat) {
-      # For test set with Platt scaling: use SCAM predictions based on training fits.
+      # For test set with recalibration: use SCAM predictions based on training fits.
       df <- bind_rows(
         final_fit[[1]] %>%
           collect_predictions() %>%
@@ -560,7 +560,7 @@ cal_scam_plot <- function(
         final_fit[[1]] %>%
           collect_predictions() %>%
           mutate(model = "LASSO"),
-        final_fit[[1]] %>%
+        final_fit[[2]] %>%
           collect_predictions() %>%
           mutate(model = "XGBoost")
       ) %>%
@@ -570,19 +570,19 @@ cal_scam_plot <- function(
   }
 
   # Nested helper function: coef_int
-  # Computes the intercept from a regression of observed outcome on SCAM predictions.
+  # Computes calibration-in-the-large (logistic model with the logit prediction as offset).
   coef_int <- function(y, x) {
-    z = tibble(x = x, y = y)
-    lm_cal <- lm(y ~ x, data = z)
-    return(round(lm_cal$coefficients[1], 2))
+    z = tibble(lp = qlogis(pmin(pmax(x, 1e-6), 1 - 1e-6)), y = y) # logit, protected from 0/1
+    glm_cal <- glm(y ~ offset(lp), family = binomial(), data = z)
+    return(round(glm_cal$coefficients[1], 2))
   }
 
   # Nested helper function: coef_slope
-  # Computes the slope from a regression of observed outcome on SCAM predictions.
+  # Computes the calibration slope (logistic model on the logit of the prediction).
   coef_slope <- function(y, x) {
-    z = tibble(x = x, y = y)
-    lm_cal <- lm(y ~ x, data = z)
-    return(round(lm_cal$coefficients[2], 2))
+    z = tibble(lp = qlogis(pmin(pmax(x, 1e-6), 1 - 1e-6)), y = y) # logit, protected from 0/1
+    glm_cal <- glm(y ~ lp, family = binomial(), data = z)
+    return(round(glm_cal$coefficients[2], 2))
   }
 
   # Generate text annotations using computed regression coefficients.
@@ -604,10 +604,10 @@ cal_scam_plot <- function(
       inx = c(1, 2)
     )
 
-  # Define plot title based on whether Platt scaling is applied.
+  # Define plot title based on whether recalibration is applied.
   title <- ifelse(
     plat,
-    paste(split, "set - platt scaling"),
+    paste(split, "set - SCAM recalibration"),
     paste(split, "set")
   )
 

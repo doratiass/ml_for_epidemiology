@@ -1,9 +1,9 @@
 ---
 title: "Machine Learning in Epidemiology"
 subtitle: "An Introduction with Case Study of Predicting Extreme Centenarianism"
-author: "Dr. Dor Atias, MD-MPH"
+author: "Dr. Dor Atias-Tzur, MD-MPH"
 institute: "Tel-Aviv University"
-date: 2026-01-07
+date: 2026-12-30
 format:
   revealjs: 
     theme: serif
@@ -70,7 +70,8 @@ thresh_corr <- 0.9 # Correlation threshold for removing highly correlated predic
 ctl_grid <- control_resamples(
   save_pred = TRUE,
   save_workflow = TRUE,
-  parallel_over = 'everything'
+  parallel_over = 'everything',
+  event_level = "second" # centenarian is the second factor level
 )
 
 ```
@@ -88,12 +89,12 @@ load("data/shap.RData")
 By the end of this lecture, you will be able to:
 
 ::: incremental
--   **Distinguish** between machine learning and traditional epidemiological approaches
--   **Recognize** when ML is appropriate vs. traditional methods
--   **Understand** core ML concepts: the ML workflow, models, overfitting, cross-validation
--   **Implement** ML workflows using R and tidymodels
--   **Evaluate** model performance using appropriate metrics
--   **Apply** explainable AI tools to interpret complex models
+- **Distinguish** between descriptive, predictive, and causal research questions
+- **Recognize** how the research question guides the choice between regression models and more flexible ML algorithms
+- **Understand** core ML concepts: the ML workflow, models, overfitting, cross-validation
+- **Implement** ML workflows using R and tidymodels
+- **Evaluate** model performance using appropriate metrics
+- **Apply** explainable AI tools to interpret complex models
 :::
 
 ::: notes
@@ -102,23 +103,23 @@ This lecture bridges traditional epidemiological training with modern ML methods
 
 ## A roadmap for this lecture
 
--   This lecture is based on our published research: [Machine learning in epidemiology: An introduction, comparison with traditional methods, and a case study of predicting extreme longevity](https://doi.org/10.1016/j.annepidem.2025.07.024) - elaborated information can be found there
+- This lecture is based on our published research: [Machine learning in epidemiology: An introduction, comparison with traditional methods, and a case study of predicting extreme longevity](https://doi.org/10.1016/j.annepidem.2025.07.024) - more detailed information can be found there
 
-    -   Prospective cohort of **10,059 middle-aged Israeli men,** median entry age 49; **6.9% reached age ≥95.**
+  - Prospective cohort of **10,059 middle-aged Israeli men,** median entry age 49; **6.9% reached age ≥95.**
 
-    -   R**ecruited in 1963**, with repeat assessments in 1965 and 1968
+  - **Recruited in 1963**, with repeat assessments in 1965 and 1968
 
-    -   Long-term follow-up to ensure capture of survival to advanced ages
+  - Long-term follow-up to ensure capture of survival to advanced ages
 
-    -   The target outcome is **near-centenarianism**, defined pragmatically as **survival to age 95 years or older** (rather than ≥100, due to rarity). 
+  - The target outcome is **near-centenarianism**, defined pragmatically as **survival to age 95 years or older** (rather than ≥100, due to rarity). 
 
-    -   The **prediction task** is a supervised, individual-level **binary classification**: using **midlife predictors** spanning demographic, clinical, lifestyle/physical activity, occupational, family, and dietary factors (146 modeled variables) to predict who will reach **≥95 years**.
+  - The **prediction task** is a supervised, individual-level **binary classification**: using **midlife predictors** spanning demographic, clinical, lifestyle/physical activity, occupational, family, and dietary factors (146 modeled variables) to predict who will reach **≥95 years**.
 
--   The data in this lecture was synthetically made with [synthpop](https://www.synthpop.org.uk) package in R based on the original dataset
+- The data in this lecture was synthetically made with the [synthpop](https://www.synthpop.org.uk) package in R based on the original dataset
 
--   The scripts and data for this lecture can be found in my [GitHub repository](https://github.com/doratiass/ml_for_epidemiology)
+- The scripts and data for this lecture can be found in my [GitHub repository](https://github.com/doratiass/ml_for_epidemiology)
 
--   **StatQuest** [website](https://statquest.org) and [YouTube channel](https://www.youtube.com/@statquest) by **Josh Starmer** - great resource for learning ML concepts
+- **StatQuest** [website](https://statquest.org) and [YouTube channel](https://www.youtube.com/@statquest) by **Josh Starmer** - great resource for learning ML concepts
 
 # Why Machine Learning in Public Health?
 
@@ -140,53 +141,37 @@ Start with the classic definition from Arthur Samuel, one of the pioneers of mac
 ::: {.column width="50%"}
 ### 📊 Data are bigger
 
-**Exponential Growth:**
+- Electronic health records
+- Genomics, imaging, wearables
 
--   Electronic health records everywhere
--   Genomics becoming routine
--   Wearable devices widespread
--   High-resolution medical imaging
-
-*We're drowning in data but starving for insights*
+*Drowning in data, starving for insights*
 
 ------------------------------------------------------------------------
 
 ### 🧩 Problems are messier
 
-**New Complexities:**
+- Multiple chronic conditions
+- High-dimensional, dynamic data
 
--   Multiple chronic conditions per patient
--   Rare diseases being recorded
--   High dimensional data
--   Dynamic health trajectories
-
-*Traditional methods hit their limits*
+*Simple models may miss complex patterns*
 :::
 
 ::: {.column width="50%"}
 ### 🎯 Medicine is personalized
 
-**Individual Focus:**
+- Individual risk assessment
+- Tailored treatment and prevention
 
--   Risk assessment individualized
--   Dosing optimized per person
--   Genetic guided therapies
--   Tailored prevention strategies
-
-*One-size-fits-all is obsolete*
+*One size does not fit all*
 
 ------------------------------------------------------------------------
 
 ### 💻 Compute is accessible
 
-**Infrastructure Ready:**
+- Cloud and GPU computing
+- Open-source tools
 
--   Cloud computing democratized
--   GPU processing power accessible
--   Open-source tools proliferated
--   Storage costs plummeted
-
-*The computational barrier dissolved*
+*The computational barrier is lower than ever*
 :::
 :::::
 
@@ -228,49 +213,62 @@ Emphasize that this isn't just about having better computers—it's about the co
 This slide serves as a powerful transition from "why now" to "what ML can do." The bridge metaphor visually reinforces that ML connects our data-rich reality with actionable clinical solutions.
 :::
 
-## Prediction vs. Causation: Different Tools for Different Questions
+## One Cohort, Three Different Questions
 
-::::: columns
-::: {.column width="50%"}
-### Traditional Epidemiological Methods
+::::::::: columns
+:::: {.column .fragment width="33%"}
+::: {style="background-color: #f8f9fa; padding: 0.8em; border-radius: 10px; min-height: 17em; box-sizing: border-box;"}
+[📋 Description]{style="font-size: 1.3em; font-weight: 600;"}
 
--   **Causal inference** focus: understanding mechanisms
+*"What proportion of the participants survived to age 95 or older?"*
 
--   Clear **parametric assumptions**
+**Goal:** describe what was observed in the population
+:::
+::::
 
--   **Linear** relationships
+:::: {.column .fragment width="33%"}
+::: {style="background-color: #e8f5e8; padding: 0.8em; border-radius: 10px; min-height: 17em; box-sizing: border-box;"}
+[🔮 Prediction]{style="font-size: 1.3em; font-weight: 600;"}
 
--   Need for **Pre-specified interactions**
+*"Given an individual's midlife characteristics, what is their probability of surviving to age 95 or older?"*
 
--   Relatively parsimonious models
+**Goal:** estimate an unknown outcome from available information
+:::
+::::
 
--   **Interpretable** coefficients
+:::: {.column .fragment width="33%"}
+::: {style="background-color: #f8f9fa; padding: 0.8em; border-radius: 10px; min-height: 17em; box-sizing: border-box;"}
+[🔀 Causal Inference]{style="font-size: 1.3em; font-weight: 600;"}
 
-> *"Does smoking **cause** cardiovascular disease?"*
+*"Among baseline smokers, how would quitting, compared with continuing to smoke, affect the probability of surviving to age 95 or older?"*
+
+**Goal:** estimate what would happen under different interventions
+:::
+::::
+:::::::::
+
+::: {.callout-note .fragment}
+## The question determines the method, the assumptions, and the interpretation
+
+The same model, such as **logistic regression**, can serve different tasks. **This lecture focuses on prediction.**
 :::
 
-::: {.column width="50%"}
-### Machine Learning Methods
-
--   Optimizing **predictions**
-
--   **Flexible model** assumptions
-
--   **Non-linear** relationships
-
--   Discover unknown patterns and **complex interactions**
-
--   **High-dimensional** datasets (Large p, p\>N)
-
--   Complex models: **"black box"** by nature
-
-> *"**Who** will develop cardiovascular disease?"*
+::: {style="font-size: 0.7em;"}
+Hernán MA, Hsu J, Healy B. (2019). A Second Chance to Get Causal Inference Right: A Classification of Data Science Tasks. *CHANCE*, 32(1), 42–49. <https://doi.org/10.1080/09332480.2019.1579578>
 :::
-:::::
 
-::: callout-important
-Machine learning can also be used for causal inference, but this is outside the scope of this lecture
+:::: notes
+::: {dir="rtl"}
+- **שאלת פתיחה (לפני חשיפת העמודות):** "יש לנו עוקבה של יותר מעשרת אלפים גברים עם מידע רפואי, דמוגרפי והתנהגותי ומעקב ארוך טווח. אילו שאלות מחקר אנחנו יכולים לשאול באמצעות הנתונים האלה?" לאסוף 4–5 הצעות, לחשוף את שלוש המשימות אחת אחת, ולבקש מהסטודנטים לשייך כל הצעה למשימה.
+- **המסר:** ההבחנה היא בין שאלות, לא בין "אפידמיולוגיה מסורתית" ל-ML. רגרסיה ואלגוריתמים של ML יכולים לתרום לכל אחת מהמשימות.
+- **דוגמה, עישון והישרדות:** נניח ש-COPD הוא מתווך (mediator) של חשיפת העישון הנחקרת (דוגמה מושגית בלבד, המשתנה אינו בנתונים שלנו).
+  - **הסקה סיבתית:** תקנון ל-COPD עלול לחסום חלק מההשפעה הסיבתית הכוללת של העישון.
+  - **חיזוי:** COPD יכול להיות מנבא שימושי, אם הוא זמין בזמן החיזוי ומשפר את ביצועי המודל.
+  - **מסקנה:** בחירת המשתנים תלויה בשאלה המדעית.
+- **להדגיש:** מקדם רגרסיה מתוקנן אינו בהכרח השפעה סיבתית. פרשנות סיבתית דורשת הנחות על מבנה הקשרים בין המשתנים, ובהן היעדר ערפול שיורי.
+- **עבודה עם LLM:** מודל שפה יכול לכתוב קוד רגרסיה תקין טכנית בלי להבין אם השאלה תיאורית, חיזויית או סיבתית. החוקר צריך להגדיר במפורש את המטרה המדעית, ולבדוק באופן ביקורתי אם הניתוח שהתקבל אכן עונה עליה.
 :::
+::::
 
 # Core Concepts of Machine Learning
 
@@ -494,12 +492,77 @@ ggplot(workflow_data, aes(x = x, y = y)) +
 ::: callout-important
 ## Key Insight
 
-When using machine learning it is not just algorithms, it's a **systematic process**. Each step is crucial for success.
+Machine learning is not just algorithms; it's a **systematic process**. Each step is crucial for success.
 :::
 
 ::: notes
 Emphasize that the overall process is similar to traditional epidemiological studies. We will dive deeper into each step in the following slides.
 :::
+
+## Core Concepts: Five Questions {.center}
+
+::::::::::::: columns
+:::: {.column width="20%"}
+::: {style="background-color: #f8f9fa; padding: 0.8em; border-radius: 10px; min-height: 13em; box-sizing: border-box;"}
+**1. How Models Learn**
+
+*How does a model learn from data?*
+:::
+::::
+
+:::: {.column width="20%"}
+::: {style="background-color: #e8f5e8; padding: 0.8em; border-radius: 10px; min-height: 13em; box-sizing: border-box;"}
+**2. How Models Generalize**
+
+*How do we know whether the model learned a generalizable pattern?*
+:::
+::::
+
+:::: {.column width="20%"}
+::: {style="background-color: #f8f9fa; padding: 0.8em; border-radius: 10px; min-height: 13em; box-sizing: border-box;"}
+**3. How Models Are Developed**
+
+*How do we choose the appropriate level of model complexity?*
+:::
+::::
+
+:::: {.column width="20%"}
+::: {style="background-color: #e8f5e8; padding: 0.8em; border-radius: 10px; min-height: 13em; box-sizing: border-box;"}
+**4. Machine Learning Models**
+
+*What changes when we allow models to learn more complex relationships?*
+:::
+::::
+
+:::: {.column width="20%"}
+::: {style="background-color: #f8f9fa; padding: 0.8em; border-radius: 10px; min-height: 13em; box-sizing: border-box;"}
+**5. How Models Are Evaluated**
+
+*What does it actually mean for a prediction model to perform well?*
+:::
+::::
+:::::::::::::
+
+:::: notes
+::: {dir="rtl"}
+- **מפת הדרכים של הפרק:** חמש שאלות, וכל אחת נשענת על קודמתה. המפה תחזור בתחילת כל תת-פרק, והחלק הנוכחי יודגש בירוק.
+:::
+::::
+
+## 1. How Models Learn {.center}
+
+[1. How Models Learn]{style="display: inline-block; width: 19%; min-height: 4em; padding: 0.6em; border-radius: 10px; box-sizing: border-box; vertical-align: top; text-align: center; background-color: #e8f5e8; font-weight: 600;"} [2. How Models Generalize]{style="display: inline-block; width: 19%; min-height: 4em; padding: 0.6em; border-radius: 10px; box-sizing: border-box; vertical-align: top; text-align: center; background-color: #f8f9fa; opacity: 0.6;"} [3. How Models Are Developed]{style="display: inline-block; width: 19%; min-height: 4em; padding: 0.6em; border-radius: 10px; box-sizing: border-box; vertical-align: top; text-align: center; background-color: #f8f9fa; opacity: 0.6;"} [4. Machine Learning Models]{style="display: inline-block; width: 19%; min-height: 4em; padding: 0.6em; border-radius: 10px; box-sizing: border-box; vertical-align: top; text-align: center; background-color: #f8f9fa; opacity: 0.6;"} [5. How Models Are Evaluated]{style="display: inline-block; width: 19%; min-height: 4em; padding: 0.6em; border-radius: 10px; box-sizing: border-box; vertical-align: top; text-align: center; background-color: #f8f9fa; opacity: 0.6;"}
+
+::: {style="text-align: center; margin-top: 1.5em; font-size: 1.4em;"}
+*How does a model learn from data?*
+:::
+
+:::: notes
+::: {dir="rtl"}
+- **שאלה לכיתה:** מה בעצם "לומדת" רגרסיה לוגיסטית כשמריצים אותה? מה המחשב מחפש?
+- **הכיוון:** למידה היא אופטימיזציה. המודל מחפש פרמטרים שממזערים פונקציית הפסד.
+:::
+::::
 
 ## Supervised vs. Unsupervised Learning
 
@@ -509,10 +572,10 @@ Emphasize that the overall process is similar to traditional epidemiological stu
 
 *"Learning with a teacher"*
 
--   Known outcomes (labels)
--   Learn input → output mapping
--   Like medical diagnosis training
--   **Examples:** Predicting disease, mortality risk
+- Known outcomes (labels)
+- Learn input → output mapping
+- Like medical diagnosis training
+- **Examples:** Predicting disease, mortality risk
 
 ```{r}
 #| fig-width: 5
@@ -555,10 +618,10 @@ ml_df %>%
 
 *"Finding hidden patterns"*
 
--   No known outcomes
--   Discover structure in data
--   Like organizing library without categories
--   **Examples:** Patient clustering, pattern discovery, disease subtyping
+- No known outcomes
+- Discover structure in data
+- Like organizing a library without categories
+- **Examples:** Patient clustering, pattern discovery, disease subtyping
 
 ```{r}
 #| fig-width: 5
@@ -577,7 +640,7 @@ cluster_data %>%
   mutate(cluster = factor(kmeans_result$cluster)) %>%
   ggplot(aes(x = med_sbp_mean, y = med_weight_mean, color = cluster)) +
   geom_point(size = 2, alpha = 0.7) +
-  labs(x = "Systolic BP", y = "HDL", color = "Cluster") +
+  labs(x = "Systolic BP", y = "Weight", color = "Cluster") +
   my_theme +
   theme(legend.position = "bottom")
 ```
@@ -602,11 +665,11 @@ $$\text{Likelihood}(\theta) = \prod_{i=1}^{m} [\hat{y}^{(i)}]^{y^{(i)}} [1 - \ha
 
 ### Key Characteristics
 
--   **High interpretability**: Coefficients have direct clinical meaning
--   **Reseachers involvement:** Manual variable selection and interactions
--   **Linear assumption**: Assumes linear relationship between predictors and log-odds
--   **Cannot handle missing data**: Needs complete cases or imputation
--   **Limited to p \< N scenarios**: Not suitable when predictors exceed observations
+- **High interpretability**: Coefficients translate to odds ratios (associations, not automatically causal effects)
+- **Researcher involvement:** Manual variable selection and interactions
+- **Linear assumption**: Assumes linear relationship between predictors and log-odds
+- **Cannot handle missing data**: Needs complete cases or imputation
+- **Limited to p \< N scenarios**: Not suitable when predictors exceed observations
 
 ## Logistic Regression Results: Predictors of Centenarianism
 
@@ -682,6 +745,13 @@ knitr::kable(
 )
 ```
 
+:::: notes
+::: {dir="rtl"}
+- **הגשר בין אפידמיולוגיה ל-ML:** זו אותה רגרסיה לוגיסטית המוכרת מאפידמיולוגיה. בהמשך נשתמש בה למשימת חיזוי, ולכן נשפוט אותה לפי ביצועים על נתונים חדשים.
+- **פרשנות:** יחס הסיכויים המתוקנן בטבלה מתאר קשר בהינתן שאר המשתנים במודל, ולא בהכרח השפעה סיבתית.
+:::
+::::
+
 ## Loss Function: "The Cost of Being Wrong"
 
 **Model training = Optimization.**
@@ -692,13 +762,13 @@ In classical stats we *maximize* likelihood. In ML we typically *minimize* a **l
 
 **Definition**: *Quantifies how much we "pay" for incorrect predictions*
 
--   Likelihood rewards models that assign **high probability to what actually happened**
+- Likelihood rewards models that assign **high probability to what actually happened**
 
--   Negative log converts that into a **penalty**: smaller is better
+- Negative log converts that into a **penalty**: smaller is better
 
--   Logistic regression training = minimizing **log-loss** on training data
+- Logistic regression training = minimizing **log-loss** on training data
 
--   **Different loss functions for algorithms**: e.g., squared error for regression, log-likelihood etc.
+- **Different loss functions for algorithms**: e.g., squared error for regression, negative log-likelihood for classification, etc.
 
 ::: callout-tip
 ## Key Insight
@@ -718,23 +788,38 @@ $$\text{Log-Loss} = -\frac{1}{m} \sum_{i=1}^{m} [y^{(i)} \log(\hat{y}^{(i)}) + (
 
 Where:
 
--   $y_i$ = actual outcome (0 or 1)
+- $y^{(i)}$ = actual outcome (0 or 1)
 
--   $\hat{y}^{(i)}$ = predicted probability
+- $\hat{y}^{(i)}$ = predicted probability
 
--   $m$ = number of observations
+- $m$ = number of observations
 
 **Intuition**:
 
--   When $y_i = 1$ and $\hat{y}^{(i)}$ is small → Large penalty
+- When $y^{(i)} = 1$ and $\hat{y}^{(i)}$ is small → Large penalty
 
--   When $y_i = 0$ and $\hat{y}^{(i)}$ is large → Large penalty
+- When $y^{(i)} = 0$ and $\hat{y}^{(i)}$ is large → Large penalty
 
--   Perfect predictions → Zero loss
+- Perfect predictions → Zero loss
 
 ::: {.callout-note title="Can we predict too well?"}
 Yes! Overfitting occurs when a model learns noise instead of signal, leading to poor performance on new data.
 :::
+
+## 2. How Models Generalize {.center}
+
+[1. How Models Learn]{style="display: inline-block; width: 19%; min-height: 4em; padding: 0.6em; border-radius: 10px; box-sizing: border-box; vertical-align: top; text-align: center; background-color: #f8f9fa; opacity: 0.6;"} [2. How Models Generalize]{style="display: inline-block; width: 19%; min-height: 4em; padding: 0.6em; border-radius: 10px; box-sizing: border-box; vertical-align: top; text-align: center; background-color: #e8f5e8; font-weight: 600;"} [3. How Models Are Developed]{style="display: inline-block; width: 19%; min-height: 4em; padding: 0.6em; border-radius: 10px; box-sizing: border-box; vertical-align: top; text-align: center; background-color: #f8f9fa; opacity: 0.6;"} [4. Machine Learning Models]{style="display: inline-block; width: 19%; min-height: 4em; padding: 0.6em; border-radius: 10px; box-sizing: border-box; vertical-align: top; text-align: center; background-color: #f8f9fa; opacity: 0.6;"} [5. How Models Are Evaluated]{style="display: inline-block; width: 19%; min-height: 4em; padding: 0.6em; border-radius: 10px; box-sizing: border-box; vertical-align: top; text-align: center; background-color: #f8f9fa; opacity: 0.6;"}
+
+::: {style="text-align: center; margin-top: 1.5em; font-size: 1.4em;"}
+*How do we know whether the model learned a generalizable pattern?*
+:::
+
+:::: notes
+::: {dir="rtl"}
+- **מעבר:** ראינו איך מודל מתאים את עצמו לנתונים. האם התאמה טובה לנתונים שכבר ראינו מספיקה?
+- **הכיוון:** מה שחשוב הוא הביצוע על אנשים שהמודל לא ראה.
+:::
+::::
 
 ## The Bias-Variance Trade-off {.center}
 
@@ -920,23 +1005,23 @@ Bias = systematic error \| Variance = prediction inconsistency
 
 **Memorizer (Overfitted)**:
 
--   Knows textbook word-for-word
+- Knows textbook word-for-word
 
--   Can't answer new questions
+- Can't answer new questions
 
--   Fails when context changes
+- Fails when context changes
 
--   Excellent on practice tests - Poor on real exam
+- Excellent on practice tests - Poor on real exam
 
 **Understander (Well-fitted)**:
 
--   Grasps underlying concepts
+- Grasps underlying concepts
 
--   Applies knowledge to new situations
+- Applies knowledge to new situations
 
--   Adapts to different contexts
+- Adapts to different contexts
 
--   Good on both practice and real tests
+- Good on both practice and real tests
 :::
 
 ::: {.column width="50%"}
@@ -1021,13 +1106,13 @@ The student analogy is powerful because everyone can relate to the difference be
 ::: {.column width="50%"}
 ### Prevention Strategies
 
--   **Validation**: Hold out test data
+- **Validation**: Hold out test data
 
--   **Cross-validation**: Multiple honest estimates
+- **Cross-validation**: Multiple honest estimates
 
--   **Regularization**: Penalize complexity
+- **Regularization**: Penalize complexity
 
--   **Early stopping**: Stop before overfitting begins
+- **Early stopping**: Stop before overfitting begins
 :::
 :::::
 
@@ -1041,15 +1126,15 @@ Always validate on truly unseen data. If it seems too good to be true, it probab
 
 ### The Fundamental Problem
 
--   **Goal**: Build models that work on *new, unseen* patients
--   **Challenge**: We only have the data we collected
--   **Solution**: Simulate "unseen" data by holding some back
+- **Goal**: Build models that work on *new, unseen* patients
+- **Challenge**: We only have the data we collected
+- **Solution**: Simulate "unseen" data by holding some back
 
 ### What Happens Without Proper Splitting?
 
--   **Overly optimistic performance**: Model appears better than it really is
--   **Overfitting detection**: Can't tell if model learned noise vs. signal
--   **Poor generalization**: Model fails when deployed in practice
+- **Overly optimistic performance**: Model appears better than it really is
+- **Overfitting detection**: Can't tell if model learned noise vs. signal
+- **Poor generalization**: Model fails when deployed in practice
 
 ## Train/Test Split: How to Split
 
@@ -1057,16 +1142,16 @@ Always validate on truly unseen data. If it seems too good to be true, it probab
 ::: {.column width="50%"}
 ### Common Split Ratios:
 
--   **75/25**: Good balance for moderate sample sizes (n \> 1,000)
--   **80/20**: When you have large datasets and need more training data
--   **70/30**: When you have smaller datasets and need robust testing
+- **75/25**: Good balance for moderate sample sizes (n \> 1,000)
+- **80/20**: When you have large datasets and need more training data
+- **70/30**: When you have smaller datasets and need robust testing
 
 ### Special Considerations for Epidemiological Data
 
--   **Well-balanced outcomes**: Random splits usually suffice
--   **Class Imbalance**: Stratify splits to maintain outcome proportions
--   **Temporal Data**: Use time-based splits to mimic real-world prediction
--   **Clustered Data**: Split by site or cluster to avoid leakage
+- **Well-balanced outcomes**: Random splits usually suffice
+- **Class Imbalance**: Stratify splits to maintain outcome proportions
+- **Temporal Data**: Use time-based splits to mimic real-world prediction
+- **Clustered Data**: Split by site or cluster to avoid leakage
 :::
 
 ::: {.column width="50%"}
@@ -1150,7 +1235,7 @@ ggplot(df, aes(date, mi_incidence)) +
     subtitle = "Training Period: 1963-1968 | Testing Period: 1969-1972",
     x = "Year",
     y = "MI Incidence (per 100,000)",
-    caption = "Solid line: Seasonal model on training data | Dotted line: Seasonal extrapolation\nDots: Observed data"
+    caption = "Solid line: Seasonal model on training data | Dotted line: Seasonal extrapolation\nDots: Simulated data"
   ) +
   # Clean, presentation-ready theme
   my_theme +
@@ -1164,15 +1249,36 @@ ggplot(df, aes(date, mi_incidence)) +
 :::
 :::::
 
+:::: notes
+::: {dir="rtl"}
+- **עבודה עם LLM:** אפשר לבקש קוד לפיצול הנתונים, אבל חייבים לתאר את מבנה הנתונים: מדידות חוזרות, אשכולות, ציר זמן.
+- **טעות נפוצה:** קוד שמבצע השלמת ערכים חסרים, נרמול או בחירת משתנים על כל הנתונים לפני הפיצול. זו דליפת מידע, והקוד ירוץ בלי שום שגיאה.
+:::
+::::
+
+## 3. How Models Are Developed {.center}
+
+[1. How Models Learn]{style="display: inline-block; width: 19%; min-height: 4em; padding: 0.6em; border-radius: 10px; box-sizing: border-box; vertical-align: top; text-align: center; background-color: #f8f9fa; opacity: 0.6;"} [2. How Models Generalize]{style="display: inline-block; width: 19%; min-height: 4em; padding: 0.6em; border-radius: 10px; box-sizing: border-box; vertical-align: top; text-align: center; background-color: #f8f9fa; opacity: 0.6;"} [3. How Models Are Developed]{style="display: inline-block; width: 19%; min-height: 4em; padding: 0.6em; border-radius: 10px; box-sizing: border-box; vertical-align: top; text-align: center; background-color: #e8f5e8; font-weight: 600;"} [4. Machine Learning Models]{style="display: inline-block; width: 19%; min-height: 4em; padding: 0.6em; border-radius: 10px; box-sizing: border-box; vertical-align: top; text-align: center; background-color: #f8f9fa; opacity: 0.6;"} [5. How Models Are Evaluated]{style="display: inline-block; width: 19%; min-height: 4em; padding: 0.6em; border-radius: 10px; box-sizing: border-box; vertical-align: top; text-align: center; background-color: #f8f9fa; opacity: 0.6;"}
+
+::: {style="text-align: center; margin-top: 1.5em; font-size: 1.4em;"}
+*How do we choose the appropriate level of model complexity?*
+:::
+
+:::: notes
+::: {dir="rtl"}
+- **מעבר:** ראינו שמודל מורכב מדי משנן ומודל פשוט מדי מפספס. עכשיו: איך בוחרים את מידת המורכבות בפועל, בלי להציץ בסט המבחן?
+:::
+::::
+
 ## Regularization
 
 ### The Regularization Concept
 
 **Core Idea**: *Prevent overly complex models*
 
--   **Occam's Razor**: Simpler explanations are usually better
--   **Biological basis**: Parsimonious models often generalize better
--   **Prevents overfitting**: Stops model from memorizing noise
+- **Occam's Razor**: Simpler explanations are usually better
+- **Biological basis**: Parsimonious models often generalize better
+- **Prevents overfitting**: Stops model from memorizing noise
 
 ### Types of Regularization
 
@@ -1180,35 +1286,35 @@ ggplot(df, aes(date, mi_incidence)) +
 ::: {.column width="33%"}
 **L1**:
 
--   Based on absolute values of coefficients
+- Based on absolute values of coefficients
 
--   **Variable selection**: Can set coefficients exactly to zero
+- **Variable selection**: Can set coefficients exactly to zero
 
--   Creates sparse models
+- Creates sparse models
 
--   e.g., LASSO regression
+- e.g., LASSO regression
 :::
 
 ::: {.column width="33%"}
 **L2**:
 
--   Based on squared values of coefficients
+- Based on squared values of coefficients
 
--   Shrinks coefficients toward zero (but none to zero)
+- Shrinks coefficients toward zero (but none to zero)
 
--   Good when all predictors are somewhat relevant
+- Good when all predictors are somewhat relevant
 
--   e.g., Ridge regression
+- e.g., Ridge regression
 :::
 
 ::: {.column width="33%"}
 **Mix**:
 
--   Combines LASSO and Ridge
+- Combines LASSO and Ridge
 
--   Balances variable selection with coefficient shrinkage
+- Balances variable selection with coefficient shrinkage
 
--   e.g., Elastic Net
+- e.g., Elastic Net
 :::
 ::::::
 
@@ -1220,19 +1326,19 @@ A regularized version of logistic regression that adds a penalty to the loss fun
 ::: {.column width="50%"}
 ### Key Characteristics
 
--   **Automatic feature selection**: Shrinks unimportant coefficients to zero
--   **Regularization**: λ hyperparameter controls shrinkage amount
--   **Handles high-dimensional data**: Can work when p \> N
--   **Maintains interpretability**: Similar to logistic regression
+- **Automatic feature selection**: Shrinks unimportant coefficients to zero
+- **Regularization**: λ hyperparameter controls shrinkage amount
+- **Handles high-dimensional data**: Can work when p \> N
+- **Maintains interpretability**: Similar to logistic regression
 :::
 
 ::: {.column width="50%"}
 ### Advantages Over Standard Logistic Regression
 
--   Prevents overfitting through regularization
--   Automatically selects relevant variables
--   Handles multicollinearity better
--   Works with high-dimensional datasets
+- Prevents overfitting through regularization
+- Automatically selects relevant variables
+- Handles multicollinearity better
+- Works with high-dimensional datasets
 :::
 :::::
 
@@ -1254,9 +1360,9 @@ $$\text{Cost}(y, \hat{y}) = -\frac{1}{m} \sum_{i=1}^{m} [y^{(i)} \log(\hat{y}^{(
 
 $$\text{Total Cost} = \text{Loss Function} + \lambda \times \text{Penalty}$$
 
--   $\beta_j$: Coefficients for each predictor
--   $\lambda$ (lambda): Regularization strength
--   Higher $\lambda$ = More aggressive pruning
+- $\beta_j$: Coefficients for each predictor
+- $\lambda$ (lambda): Regularization strength
+- Higher $\lambda$ = More aggressive pruning
 
 ::: notes
 Use the gardening analogy - just as pruning makes trees healthier and more robust, regularization makes models more generalizable by removing unnecessary complexity.
@@ -1328,8 +1434,8 @@ top_vars %>%
   my_theme
 ```
 
-::: {.callout-note title="How can we tell whats the best penalty?"}
-The best penalty (λ) is typically chosen in hyperparameter tuning via cross-validation, selecting the value produce the optimal model performance.
+::: {.callout-note title="How can we tell what's the best penalty?"}
+The best penalty (λ) is typically chosen in hyperparameter tuning via cross-validation, selecting the value that produces the optimal model performance.
 :::
 
 ## Hyperparameters: "Adjusting the Recipe"
@@ -1344,18 +1450,18 @@ The best penalty (λ) is typically chosen in hyperparameter tuning via cross-val
 ::: {.column width="60%"}
 ### Key Characteristics:
 
--   **Not learned from data**: We set them manually based on systematic testing
--   **Control the learning process**: They determine how the algorithm behaves during training
--   **Model-specific**: Different algorithms have different hyperparameters
--   **Critical for performance**: Poor hyperparameter choices can lead to suboptimal models and effect computational requirements
+- **Not learned from data**: We set them manually based on systematic testing
+- **Control the learning process**: They determine how the algorithm behaves during training
+- **Model-specific**: Different algorithms have different hyperparameters
+- **Critical for performance**: Poor hyperparameter choices can lead to suboptimal models and affect computational requirements
 :::
 
 ::: {.column width="40%"}
 ### Examples in Epidemiology:
 
--   **LASSO regression**: The penalty parameter (λ) that controls how much we shrink coefficients
--   **Random Forest**: Number of trees, maximum tree depth, minimum samples per leaf
--   **XGBoost**: Learning rate, tree depth, number of boosting rounds
+- **LASSO regression**: The penalty parameter (λ) that controls how much we shrink coefficients
+- **Random Forest**: Number of trees, maximum tree depth, minimum samples per leaf
+- **XGBoost**: Learning rate, tree depth, number of boosting rounds
 :::
 :::::
 
@@ -1367,15 +1473,15 @@ Emphasize that hyperparameter tuning is like being a chef - you need to adjust t
 
 ### Step 1: Define the Search Space
 
--   **Grid Search**: Exhaustively tests all combinations in a pre-defined grid of hyperparameters.
-    -   Good for: The parameter ranges are **small**, **well-understood**, and **computationally cheap** to evaluate.
-    -   Example: Testing λ values \[0.001, 0.01, 0.1, 1.0, 10.0\]
--   **Random Search**: Randomly samples parameter combinations uniformly across the search space.
-    -   The space is **large**, but only a subset is worth exploring
-    -   Often finds near-optimal results faster than grid search
--   **Space-Filling Designs**: Systematically samples combinations to cover the search space **evenly** without redundancy.
-    -   Good for: When you want **efficient coverage** without exhaustive evaluation
-    -   Common in model tuning with limited runs
+- **Grid Search**: Exhaustively tests all combinations in a pre-defined grid of hyperparameters.
+  - Good for: The parameter ranges are **small**, **well-understood**, and **computationally cheap** to evaluate.
+  - Example: Testing λ values \[0.001, 0.01, 0.1, 1.0, 10.0\]
+- **Random Search**: Randomly samples parameter combinations uniformly across the search space.
+  - The space is **large**, but only a subset is worth exploring
+  - Often finds near-optimal results faster than grid search
+- **Space-Filling Designs**: Systematically samples combinations to cover the search space **evenly** without redundancy.
+  - Good for: When you want **efficient coverage** without exhaustive evaluation
+  - Common in model tuning with limited runs
 
 ::: {.callout-tip title="Key Principle"}
 The **choice of search space** should align with your **optimization strategy**. Different methods explore parameter combinations in distinct ways.
@@ -1390,14 +1496,14 @@ my_colors <- brewer.pal(n = 3, name = "Set1") # Example: 5 colors from 'Set1'
 grid <- bind_rows(
   grid_regular(penalty(),
  tree_depth(),
- learn_rate(c(0, 1), trans = scales::transform_log()),
+ learn_rate(c(0, 1), trans = NULL),
  levels = 7,
  original = FALSE) %>%
     mutate(method = "Grid Search"),
   grid_random(
     penalty(),
     tree_depth(),
-    learn_rate(c(0, 1), trans = scales::transform_log()),
+    learn_rate(c(0, 1), trans = NULL),
     size = 200,
     original = FALSE
   ) %>%
@@ -1405,7 +1511,7 @@ grid <- bind_rows(
   grid_space_filling(
     penalty(),
     tree_depth(),
-    learn_rate(c(0, 1), trans = scales::transform_log()),
+    learn_rate(c(0, 1), trans = NULL),
     size = 200,
     original = FALSE,
     type = "latin_hypercube"
@@ -1427,7 +1533,7 @@ plot_ly(
   text = ~ paste(
     "Method:",
     method,
-    "<br>λ:",
+    "<br>log₁₀(λ):",
     round(penalty, 4),
     "<br>d:",
     round(tree_depth, 1),
@@ -1439,7 +1545,7 @@ plot_ly(
     scene = list(
       xaxis = list(title = "log₁₀(λ)"),
       yaxis = list(title = "Max Depth"),
-      zaxis = list(title = "log₁₀(η)")
+      zaxis = list(title = "η")
     ),
     paper_bgcolor = 'rgba(0,0,0,0)',
     plot_bgcolor = 'rgba(0,0,0,0)',
@@ -1469,9 +1575,9 @@ plot_ly(
 ::: {.column width="50%"}
 ### Step 2: Choose Evaluation Strategy
 
--   **Hold-out validation**: Simpler but less reliable
+- **Hold-out validation**: Simpler but less reliable
 
--   **Cross-validation**: Most robust for estimating performance
+- **Cross-validation**: Most robust for estimating performance
 
 ### What Is Cross-Validation?
 
@@ -1479,10 +1585,10 @@ Cross-validation (CV) divides your **training data** into multiple (k) folds to 
 
 1.  **Divide training data** into k equal parts (typically k=5 or k=10)
 2.  **For each hyperparameter combination:**
-    -   Train model on k-1 folds
-    -   Test on the remaining fold
-    -   Repeat k times (each fold serves as validation once)
-    -   Average performance across all k tests
+    - Train model on k-1 folds
+    - Test on the remaining fold
+    - Repeat k times (each fold serves as validation once)
+    - Average performance across all k tests
 :::
 
 ::: {.column width="50%"}
@@ -1503,13 +1609,13 @@ It averages performance across multiple validation folds, ensuring stable hyperp
 
 Choose based on your epidemiological context:
 
--   **Classification tasks**: AUC-ROC, accuracy, F1-score
+- **Classification tasks**: AUC-ROC, accuracy, F1-score
 
--   **Rare diseases**: Use Precision-Recall AUC instead of ROC-AUC
+- **Rare diseases**: Consider Precision-Recall AUC alongside ROC-AUC
 
--   **Risk prediction**: Consider calibration alongside discrimination
+- **Risk prediction**: Consider calibration alongside discrimination
 
--   **Screening tools**: Prioritize sensitivity (catch all cases)
+- **Screening tools**: Prioritize sensitivity (catch all cases)
 :::
 
 ::: {.column width="50%"}
@@ -1597,25 +1703,47 @@ inherit.aes = FALSE,
 :::
 :::::
 
+:::: notes
+::: {dir="rtl"}
+- **עבודה עם LLM:** אפשר להתייעץ על בחירת מדד, אבל צריך לציין את שכיחות התוצא ואת המטרה הקלינית.
+- **טעות נפוצה:** המלצה על accuracy בתוצא נדיר. כאן מודל שמנבא "לא" לכולם מגיע לדיוק של כ-93% בלי לזהות אף אדם שהגיע לגיל 95.
+:::
+::::
+
 ## Quick recap — Core concepts
 
 ::::: columns
 ::: {.column width="50%"}
--   **Loss** — Model error measure (e.g., log‑loss for binary); lower is better.
--   **Bias vs Variance** — Bias = underfit; Variance = overfit. Balance via complexity & data.
--   **Train / Test split** — Hold out unseen data. Stratify for imbalance; avoid leakage.
+- **Loss** — Model error measure (e.g., log‑loss for binary); lower is better.
+- **Bias vs Variance** — Bias = underfit; Variance = overfit. Balance via complexity & data.
+- **Train / Test split** — Hold out unseen data. Stratify for imbalance; avoid leakage.
 :::
 
 ::: {.column width="50%"}
--   **Hyperparameters** — Pre-training knobs (λ, trees, depth, η). Tune with grid, random, or Latin‑hypercube searches.
--   **Regularization** — Penalizes complexity: L1 → sparsity; L2 → shrinkage; Elastic Net → both. Choose λ via CV.
--   **Cross‑validation** — k‑fold (stratify when needed); select metric that matches the clinical aim.
+- **Hyperparameters** — Pre-training knobs (λ, trees, depth, η). Tune with grid, random, or Latin‑hypercube searches.
+- **Regularization** — Penalizes complexity: L1 → sparsity; L2 → shrinkage; Elastic Net → both. Choose λ via CV.
+- **Cross‑validation** — k‑fold (stratify when needed); select metric that matches the clinical aim.
 :::
 :::::
 
 ::: callout-tip
 Align loss & metric with the clinical question, prevent data leakage, tune with appropriate CV, and report final performance on a held‑out test set.
 :::
+
+## 4. Machine Learning Models {.center}
+
+[1. How Models Learn]{style="display: inline-block; width: 19%; min-height: 4em; padding: 0.6em; border-radius: 10px; box-sizing: border-box; vertical-align: top; text-align: center; background-color: #f8f9fa; opacity: 0.6;"} [2. How Models Generalize]{style="display: inline-block; width: 19%; min-height: 4em; padding: 0.6em; border-radius: 10px; box-sizing: border-box; vertical-align: top; text-align: center; background-color: #f8f9fa; opacity: 0.6;"} [3. How Models Are Developed]{style="display: inline-block; width: 19%; min-height: 4em; padding: 0.6em; border-radius: 10px; box-sizing: border-box; vertical-align: top; text-align: center; background-color: #f8f9fa; opacity: 0.6;"} [4. Machine Learning Models]{style="display: inline-block; width: 19%; min-height: 4em; padding: 0.6em; border-radius: 10px; box-sizing: border-box; vertical-align: top; text-align: center; background-color: #e8f5e8; font-weight: 600;"} [5. How Models Are Evaluated]{style="display: inline-block; width: 19%; min-height: 4em; padding: 0.6em; border-radius: 10px; box-sizing: border-box; vertical-align: top; text-align: center; background-color: #f8f9fa; opacity: 0.6;"}
+
+::: {style="text-align: center; margin-top: 1.5em; font-size: 1.4em;"}
+*What changes when we allow models to learn more complex relationships?*
+:::
+
+:::: notes
+::: {dir="rtl"}
+- **מעבר:** עד כה הנחנו קשר לינארי בסקאלת ה-logit, ואינטראקציות רק אם הגדרנו אותן מראש. מה קורה כשהמודל מגלה אותן בעצמו?
+- **לחשוב תוך כדי:** מה מרוויחים מהגמישות, ומה משלמים עליה?
+:::
+::::
 
 ## Decision Trees
 
@@ -1625,17 +1753,17 @@ Decision Trees are intuitive, non-parametric models that recursively split data 
 ::: {.column width="50%"}
 ### Decision Tree Architecture
 
--   **Root Node**: Represents the entire dataset before any splits
--   **Internal Nodes**: Decision points based on feature values
--   **Branches**: Outcomes of decisions leading to further nodes
--   **Leaf Nodes**: Final outcome predictions (class labels or continuous values)
+- **Root Node**: Represents the entire dataset before any splits
+- **Internal Nodes**: Decision points based on feature values
+- **Branches**: Outcomes of decisions leading to further nodes
+- **Leaf Nodes**: Final outcome predictions (class labels or continuous values)
 
 ### Key Characteristics
 
--   **Non-parametric architecture**: No assumptions about data distribution or linear relationships
--   **Automatic interaction detection**: Naturally captures variable interactions through hierarchical splits
--   **Handles mixed data types**: Works with both continuous and categorical predictors natively
--   **Interpretable**: Easy to understand and explain to clinicians
+- **Non-parametric architecture**: No assumptions about data distribution or linear relationships
+- **Automatic interaction detection**: Naturally captures variable interactions through hierarchical splits
+- **Handles mixed data types**: Works with both continuous and categorical predictors natively
+- **Interpretable**: Easy to understand and explain to clinicians
 :::
 
 ::: {.column width="50%"}
@@ -1687,11 +1815,11 @@ tree_fit$fit %>%
 :::
 :::::
 
-## Descision Trees - under the hood
+## Decision Trees - under the hood
 
 ### Mathematical Foundation
 
-Decision trees split data using decision criteria, similar to clinical flowcharts, to create homogeneous (pure) groups with each split. Common metrics include Gini impurity, enthropy and information gain.
+Decision trees split data using decision criteria, similar to clinical flowcharts, to create homogeneous (pure) groups with each split. Common metrics include Gini impurity, entropy and information gain.
 
 $$\text{Total Gini} = \sum_{j=1}^{L} \frac{N_j}{N} \times \left(1 - \sum_{i=1}^{c} p_{ij}^2\right)$$
 
@@ -1703,25 +1831,25 @@ $L$ = number of leaf nodes in the tree; $N_j$ = number of samples in leaf node $
 ::: {.column width="50%"}
 ### Mathematical Intuition
 
--   **Gini = 0**: Perfect classification (all samples same class)
+- **Gini = 0**: Perfect classification (all samples same class)
 
--   **Gini = 0.5**: Maximum impurity for binary classification (50-50 split)
+- **Gini = 0.5**: Maximum impurity for binary classification (50-50 split)
 
--   **Perfect tree**: Total Gini = 0 (all leaves are pure)
+- **Perfect tree**: Total Gini = 0 (all leaves are pure)
 
--   **No splits**: Total Gini = original root Gini
+- **No splits**: Total Gini = original root Gini
 
--   **Larger leaves** contribute more to the total impurity due to weighting by $\frac{N_j}{N}$
+- **Larger leaves** contribute more to the total impurity due to weighting by $\frac{N_j}{N}$
 :::
 
 ::: {.column width="50%"}
 ### Decision Trees hyperparameters
 
--   **cost_complexity**: Penalty for tree complexity (higher = simpler trees)
+- **cost_complexity**: Penalty for tree complexity (higher = simpler trees)
 
--   **tree_depth**: Maximum depth of the tree (higher = more complex)
+- **tree_depth**: Maximum depth of the tree (higher = more complex)
 
--   **min_n**: Minimum samples required to split a node (higher = fewer splits)
+- **min_n**: Minimum samples required to split a node (higher = fewer splits)
 :::
 :::::
 
@@ -1731,7 +1859,7 @@ Decision trees are intuitive but prone to overfitting and thus rarely used alone
 
 ## Random Forest: Wisdom of the Crowd {.center}
 
-Random Forest is an ensemble of decision trees (**forest**) that combines many trees trained on bootstrap samples, using the **random** feature selection at each split (which de‑correlates trees).
+Random Forest is an ensemble of decision trees (**forest**) that combines many trees trained on bootstrap samples, using **random** feature selection at each split (which de‑correlates trees).
 
 ::::: columns
 ::: {.column width="50%"}
@@ -1739,19 +1867,19 @@ Random Forest is an ensemble of decision trees (**forest**) that combines many t
 
 **Bootstrap Aggregating (Bagging):**
 
--   Create many bootstrap samples from training data
+- Create many bootstrap samples from training data
 
--   Train decision tree on each sample
+- Train decision tree on each sample
 
--   Average predictions across all trees
+- Average predictions across all trees
 
-**Feature Randomness:** At each bootstrap, consider only $\sqrt{p}$ randomly selected features (where $p$ = total features)
+**Feature Randomness:** At each split, consider only $\sqrt{p}$ randomly selected features (where $p$ = total features)
 
 **Aggregate predictions**
 
--   Classification: majority vote, or average predicted probabilities across trees
+- Classification: majority vote, or average predicted probabilities across trees
 
--   Regression: average predictions
+- Regression: average predictions
 :::
 
 ::: {.column width="50%"}
@@ -1761,26 +1889,26 @@ Random Forest is an ensemble of decision trees (**forest**) that combines many t
 
 Where $\hat{f}_b$ is the $b$-th tree trained on bootstrap sample
 
--   **De-correlated trees**: Random feature selection ensures trees are diverse
+- **De-correlated trees**: Random feature selection ensures trees are diverse
 
--   **Variability reduction**: Bagging reduces variance by averaging multiple trees
+- **Variability reduction**: Bagging reduces variance by averaging multiple trees
 
--   **Robustness**: Handles outliers and noise well
+- **Robustness**: Handles outliers and noise well
 
 All these lead to **less overfitting**
 :::
 :::::
 
 ::: callout-warning
-Random forests often have good AUC because they rank risk well, but their probabilities can be miscalibrated: trees optimizes class separation rather than probability accuracy. More on that later!
+Random forests often have good AUC because they rank risk well, but their probabilities can be miscalibrated: trees optimize class separation rather than probability accuracy. More on that later!
 :::
 
 ::: notes
--   Random Forest is like having a committee of doctors each looking at different aspects of a patient
--   Each "doctor" (tree) sees different patients (bootstrap samples) and focuses on different symptoms (random features)
--   The final diagnosis comes from majority vote - more reliable than any single opinion
--   Great stepping stone between interpretable single trees and complex ensemble methods like XGBoost
--   Emphasize that this introduces the key concept of ensemble learning that XGBoost will build upon
+- Random Forest is like having a committee of doctors each looking at different aspects of a patient
+- Each "doctor" (tree) sees different patients (bootstrap samples) and focuses on different symptoms (random features)
+- The final diagnosis comes from majority vote - more reliable than any single opinion
+- Great stepping stone between interpretable single trees and complex ensemble methods like XGBoost
+- Emphasize that this introduces the key concept of ensemble learning that XGBoost will build upon
 :::
 
 ## eXtreme Gradient Boosting (XGBoost) - under the hood
@@ -1815,9 +1943,9 @@ XGBoost employs **sequential ensemble learning** where each tree **corrects erro
 
 $\text{Similarity} = \frac{(\sum \text{residuals})^2}{\sum [\text{previous probabilities} \times (1 - \text{previous probabilities})] + \lambda}$
 
--   When residuals are **similar**, they don't cancel out → **high similarity** score.
+- When residuals are **similar**, they don't cancel out → **high similarity** score.
 
--   When residuals are **different**, they cancel out → **low similarity** score.
+- When residuals are **different**, they cancel out → **low similarity** score.
 
 $\text{Gain} = \text{Similarity}_{\text{left}} + \text{Similarity}_{\text{right}} - \text{Similarity}_{\text{root}}$
 :::
@@ -1825,17 +1953,17 @@ $\text{Gain} = \text{Similarity}_{\text{left}} + \text{Similarity}_{\text{right}
 ::: {.fragment .fade-in-then-out}
 **Regularization Effects:**
 
--   **Lambda (λ) \> 0**: Shrinks similarity scores → easier pruning → prevents overfitting
+- **Lambda (λ) \> 0**: Shrinks similarity scores → easier pruning → prevents overfitting
 
--   **Gamma (γ)**: Sets minimum gain threshold for splits → controls tree complexity
+- **Gamma (γ)**: Sets minimum gain threshold for splits → controls tree complexity
 :::
 
 ::: {.fragment .fade-in-then-out}
 **Learning Rate (η):**
 
--   Takes "small steps in the right direction"
+- Takes "small steps in the right direction"
 
--   empirical evidence shows many small steps outperform few large steps.
+- Empirical evidence shows many small steps outperform few large steps.
 :::
 ::::::
 :::::::
@@ -1917,14 +2045,14 @@ p1 <- plot_data %>%
     title = "Initial Prediction: Base Rate",
     subtitle = paste("Baseline probability =", round(initial_pred, 3)),
     x = "Systolic BP (mmHg)",
-    y = "Centrenarian (0/1)",
+    y = "Centenarian (0/1)",
     color = "Outcome"
   ) +
   ylim(-0.1, 1.1) +
   my_theme +
   theme(legend.position = "none")
 
-# Plot 2: After 1st tree
+# Plot 2: After 2 trees
 p2 <- plot_data %>%
   ggplot(aes(x = x, y = y_binary)) +
   geom_point(aes(color = factor(outcome)), alpha = 0.7, size = 2) +
@@ -1947,7 +2075,7 @@ p2 <- plot_data %>%
     alpha = 0.7
   ) +
   labs(
-    title = "After 1st Tree: First Split",
+    title = "After 2 Trees: First Split",
     subtitle = paste("Split at BP =", round(median(plot_data$x)), "mmHg"),
     x = "Systolic BP (mmHg)",
     y = "",
@@ -1957,7 +2085,7 @@ p2 <- plot_data %>%
   my_theme +
   theme(legend.position = "none")
 
-# Plot 3: After 2nd tree
+# Plot 3: After 9 trees
 p3 <- plot_data %>%
   ggplot(aes(x = x, y = y_binary)) +
   geom_point(aes(color = factor(outcome)), alpha = 0.7, size = 2) +
@@ -1969,8 +2097,8 @@ p3 <- plot_data %>%
     direction = "hv"
   ) +
   labs(
-    title = "After 2nd Tree: Refined Predictions",
-    subtitle = "Tree 2 corrects errors from Tree 1",
+    title = "After 9 Trees: Refined Predictions",
+    subtitle = "Later trees correct earlier errors",
     x = "Systolic BP (mmHg)",
     y = "",
     color = "Outcome"
@@ -1997,26 +2125,26 @@ p3 <- plot_data %>%
 ::: {.column width="50%"}
 ### Key Characteristics
 
--   **Ensemble method**: Combines multiple weak learners sequentially
--   **Gradient boosting**: Each tree learns from previous trees' errors
--   **Built-in regularization**: λ (lambda) prevents overfitting by shrinking similarity scores
--   **Automatic pruning**: γ (gamma) removes branches that don't improve gain sufficiently
--   **Built-in feature selection**: Automatically prioritizes important variables
--   **Handles outliers & missing data**: Native missing value support without imputation
--   **Complex relationships**: Captures non-linear patterns and interactions
+- **Ensemble method**: Combines multiple weak learners sequentially
+- **Gradient boosting**: Each tree learns from previous trees' errors
+- **Built-in regularization**: λ (lambda) prevents overfitting by shrinking similarity scores
+- **Automatic pruning**: γ (gamma) removes branches that don't improve gain sufficiently
+- **Built-in feature selection**: Automatically prioritizes important variables
+- **Handles outliers & missing data**: Native missing value support without imputation
+- **Complex relationships**: Captures non-linear patterns and interactions
 :::
 
 ::: {.column width="50%"}
 ### Limitations
 
--   **Black box nature**: Requires post-hoc explanation methods (SHAP)
--   **Computational intensity**: More resources than simpler models
--   **Hyperparameter sensitivity**: Multiple parameters (η, λ, γ, max_depth and more) require tuning
--   **Overfitting risk**: Despite regularization, still needs careful cross-validation
+- **Black box nature**: Requires post-hoc explanation methods (SHAP)
+- **Computational intensity**: More resources than simpler models
+- **Hyperparameter sensitivity**: Multiple parameters (η, λ, γ, max_depth and more) require tuning
+- **Overfitting risk**: Despite regularization, still needs careful cross-validation
 :::
 :::::
 
-## Common XGBoost Hyperparameter
+## Common XGBoost Hyperparameters
 
 ```{r}
 #| echo: false
@@ -2155,11 +2283,11 @@ ggplot() +
 ::: {.column width="50%"}
 ### Key Characteristics
 
--   **Layered architecture**: Input layer → Hidden layer(s) → Output layer
--   **Weighted connections**: Each connection has a learnable weight
--   **Activation functions**: Non-linear transformations (sigmoid, ReLU, tanh)
--   **Backpropagation**: Algorithm that adjusts weights to minimize prediction errors
--   **Universal approximators**: Can theoretically learn any continuous function
+- **Layered architecture**: Input layer → Hidden layer(s) → Output layer
+- **Weighted connections**: Each connection has a learnable weight
+- **Activation functions**: Non-linear transformations (sigmoid, ReLU, tanh)
+- **Backpropagation**: Algorithm that adjusts weights to minimize prediction errors
+- **Universal approximators**: Can theoretically learn any continuous function
 :::
 
 ::: {.column width="50%"}
@@ -2312,17 +2440,17 @@ Neural networks form the **foundation of Large Language Models (LLMs)** for *Dee
 ::: {.column width="50%"}
 ### Excellent Performance On:
 
--   **Images/Video**: Medical imaging, radiology, pathology slides
--   **Sound/Audio**: Heart murmurs, lung sounds, speech patterns
--   **Text/Language**: Clinical notes, literature mining, patient communications
--   **Sequential data**: Time series, patient trajectories, treatment sequences
+- **Images/Video**: Medical imaging, radiology, pathology slides
+- **Sound/Audio**: Heart murmurs, lung sounds, speech patterns
+- **Text/Language**: Clinical notes, literature mining, patient communications
+- **Sequential data**: Time series, patient trajectories, treatment sequences
 
 ### Why They Excel Here:
 
--   **Spatial patterns**: Convolutional layers detect local features
--   **Temporal patterns**: Recurrent layers capture sequences
--   **Hierarchical learning**: Lower layers learn simple patterns, higher layers combine them
--   **End-to-end learning**: Automatically learn optimal feature representations
+- **Spatial patterns**: Convolutional layers detect local features
+- **Temporal patterns**: Recurrent layers capture sequences
+- **Hierarchical learning**: Lower layers learn simple patterns, higher layers combine them
+- **End-to-end learning**: Automatically learn optimal feature representations
 :::
 
 ::: {.column width="50%"}
@@ -2330,11 +2458,11 @@ Neural networks form the **foundation of Large Language Models (LLMs)** for *Dee
 
 **Epidemiological datasets are typically tabular**:
 
--   **Limited spatial/temporal structure**: Most epidemiological data lacks the spatial or sequential patterns that neural networks excel at
--   **Feature engineering matters more**: Traditional ML methods often perform better with well-engineered features
--   **Interpretability trade-offs**: Neural networks are "black boxes" - harder to understand than logistic regression or trees
--   **Sample efficiency**: Often need very large datasets to perform well
--   **Overfitting prone**: Can memorize patterns in smaller datasets
+- **Limited spatial/temporal structure**: Most epidemiological data lacks the spatial or sequential patterns that neural networks excel at
+- **Feature engineering matters more**: Traditional ML methods often perform better with well-engineered features
+- **Interpretability trade-offs**: Neural networks are "black boxes" - harder to understand than logistic regression or trees
+- **Sample efficiency**: Often need very large datasets to perform well
+- **Overfitting prone**: Can memorize patterns in smaller datasets
 :::
 :::::
 
@@ -2344,30 +2472,154 @@ Neural networks form the **foundation of Large Language Models (LLMs)** for *Dee
 While neural networks power modern AI breakthroughs like LLMs, they're not always the best choice for epidemiological prediction. **For most epidemiological prediction tasks, start with simpler methods (logistic regression, XGBoost) before considering neural networks.**
 :::
 
-## Performance Metrics: Choosing the Right Measure
+## Model Comparison Summary
 
-### Understanding Your Epidemiological Context
+::: {#tbl-compare .tbl-cap}
+**Table 1. Comparison of data analysis algorithms**
 
-The choice of performance metric should align with your **clinical goals** and the **characteristics of your outcome**.
-
-### Types of Metrics
-
--   **Discrimination**: Can the model rank patients by risk?
--   **Classification**: At a specific threshold, how well do we classify patients?
--   **Calibration**: Are the predicted probabilities accurate?
-
-## Discrimination Metrics: "Can the model rank patients by risk?"
-
-::::: columns
-::: {.column width="50%"}
-### **ROC-AUC (Area Under Receiver Operating Characteristic Curve)**
-
--   **Range**: 0.5 (random guessing) to 1.0 (perfect discrimination)
--   **Interpretation**: Probability that model ranks a random case higher than a random control
--   **Good for**: Balanced outcomes, general screening tools
--   **Clinical use**: Risk stratification, identifying high-risk patients
--   **Ranges**: \<0.6 poor, 0.6-0.7 fair, 0.7-0.8 good, 0.8-0.9 very good, \>0.9 excellent
+| **Aspect** | **Logistic Regression (LR)** | **LASSO** | **XGBoost** |
+|:-----------------|:------------------|:-----------------|:-----------------|
+| **Variable selection** | Manual; relies on researcher’s expertise. | Automatically shrinks some coefficients to zero. | Selects variables by contribution to the loss function during training. |
+| **Interactions** | Must be prespecified by the researcher. | Same as LR. | Captured automatically within tree structures. |
+| **Missing data** | Requires imputation or removal before modeling. | Same as LR. | Handles missing data natively via optimal split direction. |
+| **Variable transformation** | Assumes linearity (extendable via polynomials/splines); Continuous variables may need scaling; categorical require one-hot encoding. | Same as LR. | Only categorical variables require one-hot encoding. |
+| **Overfitting** | Low risk but no built-in control. | Reduces overfitting via coefficient shrinkage. | Controlled by internal regularization and sequential weak learners. |
+| **Interpretability** | High interpretability. | High interpretability. | Low; requires explainable AI tools (e.g., SHAP). |
+| **Large number of variables** | Inefficient when *p \> N*. | Handles high-dimensional data (*p \> N*). | Handles high-dimensional and complex data well. |
 :::
+
+## 5. How Models Are Evaluated {.center}
+
+[1. How Models Learn]{style="display: inline-block; width: 19%; min-height: 4em; padding: 0.6em; border-radius: 10px; box-sizing: border-box; vertical-align: top; text-align: center; background-color: #f8f9fa; opacity: 0.6;"} [2. How Models Generalize]{style="display: inline-block; width: 19%; min-height: 4em; padding: 0.6em; border-radius: 10px; box-sizing: border-box; vertical-align: top; text-align: center; background-color: #f8f9fa; opacity: 0.6;"} [3. How Models Are Developed]{style="display: inline-block; width: 19%; min-height: 4em; padding: 0.6em; border-radius: 10px; box-sizing: border-box; vertical-align: top; text-align: center; background-color: #f8f9fa; opacity: 0.6;"} [4. Machine Learning Models]{style="display: inline-block; width: 19%; min-height: 4em; padding: 0.6em; border-radius: 10px; box-sizing: border-box; vertical-align: top; text-align: center; background-color: #f8f9fa; opacity: 0.6;"} [5. How Models Are Evaluated]{style="display: inline-block; width: 19%; min-height: 4em; padding: 0.6em; border-radius: 10px; box-sizing: border-box; vertical-align: top; text-align: center; background-color: #e8f5e8; font-weight: 600;"}
+
+::: {style="text-align: center; margin-top: 1.5em; font-size: 1.4em;"}
+*What does it actually mean for a prediction model to perform well?*
+:::
+
+:::: notes
+::: {dir="rtl"}
+- **מעבר:** יש לנו כמה מודלים. איך יודעים אם מודל טוב, וטוב לצורך מה?
+- **זמן מתוכנן לתת-פרק:** 25–30 דקות, כולל דיון.
+:::
+::::
+
+## Performance Metrics: Which Model Would You Choose?
+
+```{r}
+#| label: perf-metrics
+#| include: false
+# Test-set performance of both models, before and after SCAM recalibration.
+# The recalibration models are the same as in cal_scam_plot(): fitted on the
+# out-of-fold predictions of the training set only.
+perf_scam <- map(
+  list(LASSO = lasso_train_fit, XGBoost = xgb_train_fit),
+  ~ scam(
+    outcome ~ s(.pred_centenarian, bs = "mpi", m = 1),
+    data = collect_predictions(.x) %>%
+      mutate(outcome = if_else(outcome == "centenarian", 1, 0)),
+    family = binomial
+  )
+)
+
+perf_pred <- map(
+  list(LASSO = final_lasso_fit, XGBoost = final_xgb_fit),
+  collect_predictions
+) %>%
+  imap(
+    ~ mutate(
+      .x,
+      model = .y,
+      Original = .pred_centenarian,
+      Recalibrated = as.numeric(predict(perf_scam[[.y]], .x, type = "response"))
+    )
+  ) %>%
+  bind_rows() %>%
+  pivot_longer(c(Original, Recalibrated), names_to = "version", values_to = "prob") %>%
+  mutate(event = as.numeric(outcome == "centenarian"))
+
+perf_tbl <- perf_pred %>%
+  group_by(model, version) %>%
+  summarise(
+    roc = roc_auc_vec(outcome, prob, event_level = "second"),
+    pr = pr_auc_vec(outcome, prob, event_level = "second"),
+    ap = average_precision_vec(outcome, prob, event_level = "second"),
+    accuracy = mean((prob >= 0.5) == (event == 1)),
+    flagged = sum(prob >= 0.5),
+    mean_pred = mean(prob),
+    min_pred = min(prob),
+    max_pred = max(prob),
+    obs = mean(event),
+    int = coef(glm(event ~ offset(qlogis(prob)), family = binomial))[[1]],
+    slope = coef(glm(event ~ qlogis(prob), family = binomial))[[2]],
+    brier = mean((prob - event)^2),
+    .groups = "drop"
+  )
+perf <- split(perf_tbl, paste(perf_tbl$model, perf_tbl$version))
+
+# Reference model: the training event prevalence is predicted for everyone
+prev_train <- mean(df_train$outcome == "centenarian")
+brier_ref <- mean((prev_train - (df_test$outcome == "centenarian"))^2)
+```
+
+:::::: columns
+::: {.column width="50%"}
+### Two models, one test set
+
+```{r}
+#| label: perf-first-look
+#| results: 'asis'
+tibble(
+  Metric = c("ROC-AUC", "PR-AUC", "Accuracy (threshold 0.5)", "Brier score"),
+  LASSO = unlist(perf[["LASSO Original"]][c("roc", "pr", "accuracy", "brier")]),
+  XGBoost = unlist(perf[["XGBoost Original"]][c("roc", "pr", "accuracy", "brier")])
+) %>%
+  knitr::kable(format = "html", digits = 3)
+```
+
+**Which model would you choose?**
+:::
+
+:::: {.column width="50%"}
+### Four questions to ask any prediction model
+
+::: incremental
+- **Discrimination**: Can the model correctly rank individuals?
+- **Classification**: What happens when we choose a decision threshold?
+- **Calibration**: Can we trust the predicted probabilities?
+- **Overall performance**: How close are the predicted probabilities to the observed outcomes?
+:::
+::::
+::::::
+
+:::: notes
+::: {dir="rtl"}
+- **פתיחה (כ-3 דקות):** להציג רק את הטבלה ולשאול: "באיזה מודל הייתם בוחרים, ולמה?" לערוך הצבעה ולרשום את התוצאה על הלוח. נחזור אליה בסוף הפרק.
+- **תשובות צפויות:** רוב הכיתה תבחר ב-XGBoost בגלל ה-ROC-AUC. לשאול: "בחרתם לצורך מה?"
+- **לשים לב:** ה-accuracy זהה בשני המודלים. להשאיר את זה כחידה, נפתור אותה בשקף הסיווג.
+- **מעבר:** ארבע השאלות הן השלד של הפרק. נתחיל מהדירוג.
+:::
+::::
+
+## Discrimination: "Can the model correctly rank individuals?"
+
+::::::: columns
+::::: {.column width="50%"}
+### **ROC-AUC**
+
+Pick two people at random: one who **survived to age 95 or older**, and one who **did not**.
+
+*What is the probability that the model gives the survivor a higher predicted probability?*
+
+::: fragment
+- **LASSO**: about `r round(100 * perf[["LASSO Original"]]$roc)` of 100 such pairs
+- **XGBoost**: about `r round(100 * perf[["XGBoost Original"]]$roc)` of 100 such pairs
+- Coin toss: 50 of 100 (ties count as half)
+:::
+
+::: fragment
+**ROC-AUC measures ranking only.** It does not tell us whether the probabilities are accurate or clinically useful.
+:::
+:::::
 
 ::: {.column width="50%"}
 ```{r}
@@ -2379,7 +2631,7 @@ lasso_roc <- final_lasso_fit %>%
     model = paste0(
       roc_bootstrap[1, 1],
       " - ",
-      sprintf(roc_bootstrap[1, 2], fmt = '%#.3f'),
+      sprintf(roc_auc(collect_predictions(final_lasso_fit), outcome, .pred_centenarian, event_level = "second")$.estimate, fmt = '%#.3f'),
       " (",
       sprintf(roc_bootstrap[1, 4, drop = TRUE], fmt = '%#.3f'),
       "-",
@@ -2396,7 +2648,7 @@ xgb_roc <- final_xgb_fit %>%
     model = paste0(
       roc_bootstrap[2, 1],
       " - ",
-      sprintf(roc_bootstrap[2, 2], fmt = '%#.3f'),
+      sprintf(roc_auc(collect_predictions(final_xgb_fit), outcome, .pred_centenarian, event_level = "second")$.estimate, fmt = '%#.3f'),
       " (",
       sprintf(roc_bootstrap[2, 4, drop = TRUE], fmt = '%#.3f'),
       "-",
@@ -2431,19 +2683,140 @@ xgb_roc <- final_xgb_fit %>%
   theme(legend.position = "none", legend.title = element_blank())
 ```
 :::
-:::::
+:::::::
 
-## Discrimination Metrics: "Can the model rank patients by risk?"
+:::: notes
+::: {dir="rtl"}
+- **שאלה לכיתה:** לתת לסטודנטים לנחש את המספר לפני שחושפים אותו.
+- **פרשנות:** ה-AUC הוא שיעור הזוגות (שרד / לא שרד) שבהם המודל דירג נכון. תיקו נספר כחצי.
+- **אין סף אוניברסלי ל-AUC "טוב":** הערך תלוי בבעיה, באוכלוסייה ובחלופות הקיימות.
+- **טעות אפשרית של LLM:** חישוב המדד עבור רמת התוצא הלא נכונה. כאן האירוע הוא הרמה השנייה של ה-factor, ולכן נדרש `event_level = "second"`. AUC נמוך מ-0.5 הוא סימן אזהרה.
+- **מעבר:** דירוג לא מספיק כשצריך להחליט. מה קורה כשבוחרים סף?
+:::
+::::
+
+## Classification: "What happens when we choose a decision threshold?"
+
+::::::: columns
+:::: {.column width="50%"}
+*"About 7% of our population survives to age 95. I developed a model with **93% accuracy**. Is this a good model?"*
+
+::: fragment
+### Meet the model: "Nobody will reach 95"
+
+| Metric | Value |
+|:---------------------------------------------|-------------------------:|
+| Accuracy | `r scales::percent(1 - perf[["XGBoost Original"]]$obs, accuracy = 1)` |
+| Sensitivity | 0% |
+| Specificity | 100% |
+| ROC-AUC | 0.5 |
+:::
+::::
+
+:::: {.column width="50%"}
+::: fragment
+### Our XGBoost at different thresholds
+
+```{r}
+#| label: perf-thresholds
+#| results: 'asis'
+perf_pred %>%
+  filter(model == "XGBoost", version == "Original") %>%
+  crossing(threshold = c(0.5, 0.1, 0.07)) %>%
+  mutate(flag = prob >= threshold) %>%
+  group_by(threshold) %>%
+  summarise(
+    flagged = sum(flag),
+    sens = sum(flag & event == 1) / sum(event == 1),
+    spec = sum(!flag & event == 0) / sum(event == 0),
+    ppv = sum(flag & event == 1) / sum(flag)
+  ) %>%
+  arrange(desc(threshold)) %>%
+  transmute(
+    Threshold = scales::percent(threshold, accuracy = 1),
+    Flagged = flagged,
+    Sensitivity = scales::percent(sens, accuracy = 1),
+    Specificity = scales::percent(spec, accuracy = 1),
+    PPV = if_else(flagged == 0, "–", scales::percent(ppv, accuracy = 1))
+  ) %>%
+  knitr::kable(format = "html")
+```
+
+- At 0.5, LASSO flags `r perf[["LASSO Original"]]$flagged` people and XGBoost flags `r perf[["XGBoost Original"]]$flagged`
+- **0.5 is not inherently optimal**: the threshold should reflect the cost of each type of error
+:::
+::::
+:::::::
+
+:::: notes
+::: {dir="rtl"}
+- **שאלה לכיתה:** לתת לסטודנטים להתווכח על "93% דיוק" לפני החשיפה.
+- **התשובה:** מודל שמנבא "לא" לכולם נותן לכולם אותו ציון, ולכן אין לו שום יכולת דירוג, ובכל זאת הוא מגיע לכ-93% דיוק.
+- **פתרון החידה מהשקף הראשון:** בסף 0.5 שני המודלים שלנו מתנהגים בדיוק כך. לכן ה-accuracy שלהם זהה, אף שיכולת הדירוג שלהם שונה.
+- **הטבלה:** הורדת הסף מעלה רגישות ומורידה סגוליות. הספים כאן נבחרו להמחשה בלבד. בפועל בוחרים סף לפי מחיר הטעויות, ולא לפי סט המבחן.
+- **טעויות אפשריות של LLM:** בחירת accuracy כמדד ראשי בתוצא נדיר, או חישוב AUC מהסיווג (כן/לא) במקום מההסתברות.
+- **מעבר:** שימו לב כמה ה-PPV נמוך. למה?
+:::
+::::
+
+## Precision Depends on Prevalence
+
+:::::: columns
+:::: {.column width="50%"}
+You already know these metrics:
+
+- **Precision** = Positive Predictive Value
+- **Recall** = Sensitivity
+
+Assume sensitivity and specificity are **both 80%**.
+
+*What happens to the PPV as prevalence decreases?*
+
+::: {.fragment fragment-index="5"}
+**Same sensitivity, same specificity.** When the outcome is rare, false positives outnumber true positives.
+:::
+::::
+
+::: {.column width="50%"}
+```{r}
+#| label: perf-ppv
+#| results: 'asis'
+tibble(prev = c(0.5, 0.1, 0.07, 0.01)) %>%
+  mutate(ppv = 0.8 * prev / (0.8 * prev + (1 - 0.8) * (1 - prev))) %>%
+  transmute(
+    Prevalence = scales::percent(prev, accuracy = 1),
+    PPV = paste0(
+      '<span class="fragment" data-fragment-index="', row_number(), '">',
+      scales::percent(ppv, accuracy = 0.1),
+      "</span>"
+    )
+  ) %>%
+  knitr::kable(format = "html", escape = FALSE)
+```
+:::
+::::::
+
+:::: notes
+::: {dir="rtl"}
+- **הפעלה:** לבקש ניחוש לכל שורה לפני החשיפה. כל לחיצה חושפת ערך אחד, והמסקנה מופיעה אחרונה.
+- **חישוב לדוגמה (שכיחות 7%, 1,000 אנשים):** 70 יגיעו לגיל 95, ומתוכם 56 יזוהו. מתוך 930 האחרים, 186 יסומנו בטעות. PPV = 56/242, כ-23%.
+- **מעבר:** עקומת Precision–Recall מציגה את ה-PPV מול הרגישות בכל ספי ההחלטה.
+:::
+::::
+
+## Discrimination: Precision–Recall AUC
 
 ::::: columns
 ::: {.column width="50%"}
-### **Precision-Recall AUC**
+### **PR-AUC**
 
--   **Better than ROC-AUC** when outcome is rare (\< 10% prevalence)
--   **Precision**: Of those flagged as high-risk, how many truly are? (PPV)
--   **Recall**: Of all true cases, how many did we catch? (Sensitivity)
--   **Clinical use**: Rare disease screening, adverse event prediction
--   **Ranges**: Higher is better; Cutoffs depend on outcome prevalence
+*Among the people we flag, how many truly survive, and how many survivors do we catch?*
+
+- **Dashed line**: event prevalence in the test set (`r scales::percent(perf[["XGBoost Original"]]$obs, accuracy = 0.1)`), the precision expected from random ranking
+- **LASSO**: `r sprintf("%.3f", perf[["LASSO Original"]]$pr)`, about `r sprintf("%.1f", perf[["LASSO Original"]]$pr / perf[["LASSO Original"]]$obs)` times the prevalence
+- **XGBoost**: `r sprintf("%.3f", perf[["XGBoost Original"]]$pr)`, about `r sprintf("%.1f", perf[["XGBoost Original"]]$pr / perf[["XGBoost Original"]]$obs)` times the prevalence
+- **Complements ROC-AUC** when the outcome is uncommon
+- Always interpret it **relative to the prevalence**
 :::
 
 ::: {.column width="50%"}
@@ -2456,7 +2829,7 @@ lasso_pr <- final_lasso_fit %>%
     model = paste0(
       pr_bootstrap[1, 1],
       " - ",
-      sprintf(pr_bootstrap[1, 2], fmt = '%#.3f'),
+      sprintf(pr_auc(collect_predictions(final_lasso_fit), outcome, .pred_centenarian, event_level = "second")$.estimate, fmt = '%#.3f'),
       " (",
       sprintf(pr_bootstrap[1, 4, drop = TRUE], fmt = '%#.3f'),
       "-",
@@ -2473,7 +2846,7 @@ xgb_pr <- final_xgb_fit %>%
     model = paste0(
       pr_bootstrap[2, 1],
       " - ",
-      sprintf(pr_bootstrap[2, 2], fmt = '%#.3f'),
+      sprintf(pr_auc(collect_predictions(final_xgb_fit), outcome, .pred_centenarian, event_level = "second")$.estimate, fmt = '%#.3f'),
       " (",
       sprintf(pr_bootstrap[2, 4, drop = TRUE], fmt = '%#.3f'),
       "-",
@@ -2486,6 +2859,13 @@ xgb_pr <- final_xgb_fit %>%
 rbind(lasso_pr, xgb_pr) %>%
   filter(!is.infinite(.threshold)) %>%
   ggplot(aes(x = recall, y = precision, color = model)) +
+  geom_hline(
+    yintercept = perf[["XGBoost Original"]]$obs, # event prevalence in the test set
+    lty = 2,
+    alpha = 0.5,
+    color = "gray50",
+    linewidth = line_size
+  ) +
   geom_path() +
   geom_point(aes(x = 0.5, y = 1 - 0.05 * inx), shape = 15, size = 3) +
   geom_text(
@@ -2505,59 +2885,115 @@ rbind(lasso_pr, xgb_pr) %>%
 :::
 :::::
 
-## Classification Metrics: "At a specific threshold, how well do we classify?"
+:::: notes
+::: {dir="rtl"}
+- **שאלה לכיתה:** "PR-AUC של 0.17 נשמע גרוע. האם הוא באמת גרוע?" התשובה: צריך להשוות לשכיחות, לא ל-0.5.
+- **אין סף שכיחות אוניברסלי** שמתחתיו PR-AUC תמיד עדיף. שני המדדים עונים על שאלות שונות, וכדאי לדווח על שניהם. אי אפשר להשוות PR-AUC בין אוכלוסיות עם שכיחות שונה.
+- **הערה טכנית:** כאן השטח מחושב עם `pr_auc()` בשיטת הטרפז. Average precision הוא חישוב קרוב אך לא זהה (`r sprintf("%.3f", perf[["XGBoost Original"]]$ap)` לעומת `r sprintf("%.3f", perf[["XGBoost Original"]]$pr)` ב-XGBoost), והוא משמש בהמשך בגרפי הכוונון.
+- **מעבר:** שני המדדים, ROC ו-PR, תלויים רק בדירוג. האם זה מספיק כדי לתת מספר למטופל?
+:::
+::::
 
-::::: columns
-::: {.column width="50%"}
-### 1. **Sensitivity (Recall, True Positive Rate)**
+## Same Ranking, Different Probabilities
 
--   **Formula**: TP / (TP + FN)
--   **Clinical question**: "Of all people with the disease, how many did we correctly identify?"
--   **Priority when**: Missing cases is very costly (cancer screening, infectious disease outbreaks)
-
-### 2. **Specificity (True Negative Rate)**
-
--   **Formula**: TN / (TN + FP)
--   **Clinical question**: "Of all healthy people, how many did we correctly identify as healthy?"
--   **Priority when**: False alarms are costly (invasive procedures, patient anxiety)
+::::::: columns
+::: {.column width="45%"}
+```{r}
+#| label: perf-ranking
+#| results: 'asis'
+tibble(
+  Individual = 1:5,
+  a = c(0.1, 0.2, 0.3, 0.5, 0.8),
+  b = a^2 # Model B: the squared probabilities of Model A
+) %>%
+  transmute(
+    Individual,
+    `Model A` = scales::percent(a, accuracy = 1),
+    `Model B` = scales::percent(b, accuracy = 1)
+  ) %>%
+  knitr::kable(format = "html", align = "ccc")
+```
 :::
 
-::: {.column width="50%"}
-### 3. **Positive Predictive Value (Precision)**
+::::: {.column width="55%"}
+1.  Which model has a higher **ROC-AUC**?
+2.  Which model has a higher **PR-AUC**?
+3.  Would you give **the same information to a patient** using these two models?
 
--   **Formula**: TP / (TP + FP)
--   **Clinical question**: "Of those we flagged as positive, how many actually have the disease?"
--   **Affected by**: Disease prevalence in population
--   **Clinical use**: Informing patients about test results
+::: fragment
+**1–2: Neither.** Model B squares the probabilities of Model A, so the ranking is identical, and so are the ROC and PR curves.
+:::
 
-### 4. **Accuracy**
-
--   **Formula**: (TP + TN) / (TP + TN + FP + FN)
--   **Clinical question**: "Overall, how many did we classify correctly?"
--   **Limitation**: Can be misleading with imbalanced outcomes
--   **Use with caution**: Prefer sensitivity, specificity, PPV in clinical contexts
+::: fragment
+**3: No.** Individual 4 would hear 50% from one model and 25% from the other.
 :::
 :::::
+:::::::
 
-## Calibration Metrics: "Are the predicted probabilities accurate?"
+::: {.callout-important .fragment}
+## A model can rank individuals correctly while providing inaccurate probabilities
+:::
 
-### Why Calibration Matters
+:::: notes
+::: {dir="rtl"}
+- **זה הרגע המרכזי בפרק (כ-5 דקות).** לתת לסטודנטים לדון בזוגות לפני החשיפה.
+- **למה הדירוג זהה:** העלאה בריבוע היא פונקציה עולה ממש בין 0 ל-1, ולכן הסדר בין האנשים נשמר.
+- **שאלת המשך:** "איזה מודל מכויל?" אי אפשר לדעת מהטבלה, כי צריך לראות תוצאים. אם נניח שמודל A מכויל, אז מודל B מעריך בחסר. ייתכן גם ששניהם אינם מכוילים.
+- **טעות אפשרית של LLM:** להסיק ש-ROC-AUC גבוה מעיד על הסתברויות אמינות.
+- **מעבר:** אז איך בודקים אם אפשר לסמוך על ההסתברות עצמה?
+:::
+::::
 
-If your model predicts 20% risk, do 20% of those patients actually develop the outcome? This matters for:
+## Calibration: "Can we trust the predicted probabilities?"
 
--   **Shared decision-making** with patients
+*If our model assigns **1,000 individuals** a predicted probability of **20%**, how many would we expect to experience the outcome?*
 
--   **Treatment thresholds** based on risk levels
+::: fragment
+**About 200**, if the model is well calibrated for that group.
+:::
 
--   **Resource allocation** based on predicted burden
+::: fragment
+### Back to our models: is the average prediction right?
 
-### **Brier Score**
+```{r}
+#| label: perf-mean-pred
+#| results: 'asis'
+tibble(
+  Model = c("LASSO", "XGBoost"),
+  `Mean predicted probability` = c(
+    perf[["LASSO Original"]]$mean_pred,
+    perf[["XGBoost Original"]]$mean_pred
+  ),
+  `Observed event prevalence` = c(
+    perf[["LASSO Original"]]$obs,
+    perf[["XGBoost Original"]]$obs
+  ),
+  `Lowest to highest prediction` = c(
+    paste(scales::percent(unlist(perf[["LASSO Original"]][c("min_pred", "max_pred")]), accuracy = 1), collapse = " to "),
+    paste(scales::percent(unlist(perf[["XGBoost Original"]][c("min_pred", "max_pred")]), accuracy = 1), collapse = " to ")
+  )
+) %>%
+  mutate(across(where(is.numeric), ~ scales::percent(.x, accuracy = 0.1))) %>%
+  knitr::kable(format = "html", align = "lccc")
+```
 
--   **Formula**: Mean squared difference between predicted probabilities and actual outcomes
--   **Range**: 0 (perfect) to 1 (worst)
--   **Interpretation**: Overall prediction accuracy including confidence levels
+*Does either model systematically overpredict or underpredict survival?*
+:::
 
-## Calibration Metrics: "Are the predicted probabilities accurate?"
+::: fragment
+**On average, both are close**, with slight overprediction. But a correct average does not guarantee correct probabilities at every risk level.
+:::
+
+:::: notes
+::: {dir="rtl"}
+- **תשובה צפויה:** שני המודלים מנבאים בממוצע מעט יותר מהשכיחות שנצפתה. ההפרש קטן, ועם `r sum(df_test$outcome == "centenarian")` אירועים בלבד בסט המבחן הוא יכול לנבוע ממקריות.
+- **להפנות לעמודה האחרונה:** מודל שנותן לכולם את השכיחות יהיה מדויק בממוצע ובכל זאת חסר תועלת. התחזיות של XGBoost מצומצמות לטווח צר יחסית.
+- **לציין:** אלה התחזיות המקוריות, לפני רה-קליברציה.
+- **מעבר:** כדי לבדוק את ההסתברויות לאורך כל הטווח צריך עקומת כיול.
+:::
+::::
+
+## Reading the Calibration Curve
 
 ```{r}
 cal_train <- cal_scam_plot(
@@ -2586,29 +3022,163 @@ ggarrange(
 )
 ```
 
+:::::: columns
+::: {.column width="45%"}
+- **On the diagonal**: observed and predicted agree
+- **Below the diagonal**: overprediction
+- **Above the diagonal**: underprediction
+
+**Recalibration effect on the test-set slope:**
+
+- LASSO: `r sprintf("%.2f", perf[["LASSO Original"]]$slope)` → `r sprintf("%.2f", perf[["LASSO Recalibrated"]]$slope)`
+- XGBoost: `r sprintf("%.2f", perf[["XGBoost Original"]]$slope)` → `r sprintf("%.2f", perf[["XGBoost Recalibrated"]]$slope)`
+:::
+
+:::: {.column width="55%"}
 ::: callout-tip
 ## **Calibration Intercept and Slope**
 
--   **Perfect calibration**: Intercept = 0, Slope = 1
--   **Slope \> 1**: Under estimation of risk
--   **Slope \< 1**: Over estimation of risk
+- **Perfect calibration**: Intercept = 0, Slope = 1
+- **Intercept \> 0**: Underestimation of risk; **Intercept \< 0**: Overestimation of risk
+- **Slope \> 1**: Predictions not extreme enough; **Slope \< 1**: Predictions too extreme
 :::
 
-## Model Comparison Summary
+Recalibration that is strictly increasing **keeps the ranking** and can improve the probabilities.
+::::
+::::::
 
-::: {#tbl-compare .tbl-cap}
-**Table 1. Comparison of data analysis algorithms**
-
-| **Aspect** | **Logistic Regression (LR)** | **LASSO** | **XGBoost** |
-|:-----------------|:------------------|:-----------------|:-----------------|
-| **Variable selection** | Manual; relies on researcher’s expertise. | Automatically shrinks some coefficients to zero. | Selects variables by contribution to the loss function during training. |
-| **Interactions** | Must be prespecified by the researcher. | Same as LR. | Captured automatically within tree structures. |
-| **Missing data** | Requires imputation or removal before modeling. | Same as LR. | Handles missing data natively via optimal split direction. |
-| **Variable transformation** | Assumes linearity (extendable via polynomials/splines); Continuous variables may need scaling; categorical require one-hot encoding. | Same as LR. | Only categorical variables require one-hot encoding. |
-| **Overfitting** | Low risk but no built-in control. | Reduces overfitting via coefficient shrinkage. | Controlled by internal regularization and sequential weak learners. |
-| **Interpretability** | High interpretability. | High interpretability. | Low; requires explainable AI tools (e.g., SHAP). |
-| **Large number of variables** | Inefficient when *p \> N*. | Handles high-dimensional data (*p \> N*). | Handles high-dimensional and complex data well. |
+:::: notes
+::: {dir="rtl"}
+- **סדר ההצגה:** קודם לקרוא את העקומה מול האלכסון, ורק אחר כך לעבור ל-intercept ול-slope.
+- **למה רה-קליברציה:** השיפוע של XGBoost לפני התיקון היה `r sprintf("%.2f", perf[["XGBoost Original"]]$slope)`, כלומר התחזיות דחוסות מדי סביב הממוצע. הרה-קליברציה פרסה אותן וקירבה את השיפוע ל-1. ב-LASSO השיפוע כבר היה קרוב ל-1, ולכן כמעט לא היה מה לתקן.
+- **הדירוג לא השתנה:** ה-ROC-AUC של XGBoost הוא `r sprintf("%.3f", perf[["XGBoost Original"]]$roc)` לפני ו-`r sprintf("%.3f", perf[["XGBoost Recalibrated"]]$roc)` אחרי.
+- **פרטים טכניים:** ה-intercept הוא calibration-in-the-large, כלומר החותך ברגרסיה לוגיסטית של התוצא עם ה-logit של התחזית כ-offset. ה-slope הוא המקדם של ה-logit ברגרסיה לוגיסטית נפרדת.
+- **זהירות בקריאה:** בסיכונים הגבוהים יש מעט תצפיות ורווח הסמך רחב. הפאנל של סט האימון אופטימי, כי הרה-קליברציה נאמדה על אותן תחזיות.
+- **טעות אפשרית של LLM:** התאמת מודל הרה-קליברציה על סט המבחן. כאן היא נאמדה על תחזיות out-of-fold מסט האימון בלבד. כדאי לבדוק גם שהשיטה תואמת לשמה (Platt הוא מודל לוגיסטי, SCAM ורגרסיה איזוטונית הן שיטות אחרות).
+- **מעבר:** האם יש מספר אחד שמסכם גם דירוג וגם כיול?
 :::
+::::
+
+## Overall Performance: "How close are the predictions to the outcomes?"
+
+:::::: columns
+::: {.column width="50%"}
+### **Brier Score**
+
+$$\text{Brier} = \frac{1}{m} \sum_{i=1}^{m} (\hat{y}^{(i)} - y^{(i)})^2$$
+
+- Mean squared difference between the predicted probability and the outcome (0 or 1)
+- **A loss function**, like the log-loss we met earlier: **lower is better**
+- Reflects **both** discrimination and calibration
+:::
+
+:::: {.column width="50%"}
+### Is `r sprintf("%.3f", perf[["XGBoost Original"]]$brier)` good? Compared to what?
+
+::: fragment
+```{r}
+#| label: perf-brier
+#| results: 'asis'
+tibble(
+  Model = c(
+    paste0("Reference: ", scales::percent(prev_train, accuracy = 0.1), " for everyone"),
+    "LASSO",
+    "XGBoost"
+  ),
+  brier = c(brier_ref, perf[["LASSO Original"]]$brier, perf[["XGBoost Original"]]$brier)
+) %>%
+  transmute(
+    Model,
+    `Brier score` = sprintf("%.4f", brier),
+    `Lower than reference by` = if_else(
+      row_number() == 1,
+      "–",
+      scales::percent(1 - brier / brier_ref, accuracy = 0.1)
+    )
+  ) %>%
+  knitr::kable(format = "html", align = "lcc")
+```
+
+Both models beat the reference, but **only slightly**.
+:::
+::::
+::::::
+
+:::: notes
+::: {dir="rtl"}
+- **שאלה לכיתה:** "הציון הוא 0.06 ומושלם הוא 0. האם המודל כמעט מושלם?" לתת לענות לפני החשיפה.
+- **התשובה:** בתוצא נדיר כל מודל סביר יקבל ציון נמוך. גם מודל הייחוס, שנותן לכולם את השכיחות בסט האימון, מגיע ל-`r sprintf("%.4f", brier_ref)`.
+- **קישור לחלק הראשון:** זהו הפסד ריבועי על הסתברויות. Log-loss הוא קרוב משפחה שלו, שמעניש יותר על טעות בביטחון גבוה.
+- **לא מדד כיול טהור:** שיפור ב-Brier יכול לנבוע מדירוג טוב יותר, מכיול טוב יותר או משניהם.
+- **טעות אפשרית של LLM:** לכתוב "Brier של 0.06 מעיד על ביצועים מצוינים" בלי להשוות למודל ייחוס.
+- **מעבר:** יש לנו עכשיו את כל המידע. נחזור לשאלה הראשונה.
+:::
+::::
+
+## Back to the Question: Which Model Would You Choose?
+
+```{r}
+#| label: perf-final
+#| results: 'asis'
+perf_tbl %>%
+  arrange(model, version) %>%
+  transmute(
+    name = if_else(version == "Original", model, paste(model, "(recalibrated)")),
+    `ROC-AUC` = sprintf("%.3f", roc),
+    `PR-AUC` = sprintf("%.3f", pr),
+    `Mean predicted probability` = scales::percent(mean_pred, accuracy = 0.1),
+    `Observed event prevalence` = scales::percent(obs, accuracy = 0.1),
+    `Calibration-in-the-large (ideal: 0)` = sprintf("%.2f", int),
+    `Calibration slope (ideal: 1)` = sprintf("%.2f", slope),
+    `Brier score` = sprintf("%.4f", brier)
+  ) %>%
+  pivot_longer(-name, names_to = "Metric") %>%
+  pivot_wider() %>%
+  knitr::kable(format = "html", align = "lcccc")
+```
+
+**What will the model be used for?**
+
+::::::::: columns
+:::: {.column .fragment width="33%"}
+::: {style="background-color: #f8f9fa; padding: 0.6em; border-radius: 10px; min-height: 7.5em; box-sizing: border-box;"}
+**Ranking individuals**
+
+Compare ROC-AUC and PR-AUC
+:::
+::::
+
+:::: {.column .fragment width="33%"}
+::: {style="background-color: #e8f5e8; padding: 0.6em; border-radius: 10px; min-height: 7.5em; box-sizing: border-box;"}
+**Communicating probabilities**
+
+Check calibration and the Brier score
+:::
+::::
+
+:::: {.column .fragment width="33%"}
+::: {style="background-color: #f8f9fa; padding: 0.6em; border-radius: 10px; min-height: 7.5em; box-sizing: border-box;"}
+**Threshold-based decisions**
+
+Check sensitivity, specificity, and PPV at the relevant threshold
+:::
+::::
+:::::::::
+
+::: fragment
+**The preferred model depends on its intended use.** Statistical performance alone does not establish clinical utility.
+:::
+
+:::: notes
+::: {dir="rtl"}
+- **לחזור להצבעה מתחילת הפרק:** "מי שינה את דעתו? למה?"
+- **דירוג:** ל-XGBoost יתרון ב-ROC-AUC וב-PR-AUC, והרה-קליברציה לא משנה אותם.
+- **מתן הסתברות לאדם:** XGBoost המקורי מדרג טוב יותר, אבל שיפוע הכיול שלו רחוק מ-1. אחרי רה-קליברציה הוא משתפר, אם כי לא מושלם. ל-LASSO שיפוע קרוב ל-1 כבר בהתחלה.
+- **רה-קליברציה לא תמיד עוזרת:** ב-LASSO ה-Brier על סט המבחן השתנה מ-`r sprintf("%.4f", perf[["LASSO Original"]]$brier)` ל-`r sprintf("%.4f", perf[["LASSO Recalibrated"]]$brier)`, כלומר ללא שיפור.
+- **החלטה לפי סף:** הטבלה לא מספיקה. צריך לבחור סף לפי מחיר הטעויות, ולבדוק את הביצועים בו.
+- **לסיכום:** זהו סט מבחן יחיד מאותה עוקבה. לפני שימוש בפועל נדרשים תיקוף חיצוני והערכה של התועלת הקלינית.
+:::
+::::
 
 # ML Workflow in Practice
 
@@ -2636,6 +3206,13 @@ ml_df <- syn %>%
   mutate_if(is.logical, as.factor) # Convert logicals to factors for modeling
 ```
 :::
+
+:::: notes
+::: {dir="rtl"}
+- **עבודה עם LLM:** קוד הכנה כזה קל לייצר בעזרת LLM, אבל הוא לא יודע מהו האירוע שמעניין אותנו.
+- **מה לבדוק:** את סדר הרמות של התוצא. ב-yardstick ברירת המחדל היא שהרמה הראשונה היא האירוע, וכאן centenarian היא השנייה ולכן צריך `event_level = "second"`. בלי זה PR-AUC יחושב עבור מי שלא הגיעו לגיל 95 וייראה מצוין.
+:::
+::::
 
 ## Step 2: Data Splitting & Resampling
 
@@ -2671,7 +3248,7 @@ lasso_rec <- recipe(
   strings_as_factors = FALSE
 ) %>%
   update_role(id, new_role = "ID") %>% # Remove ID variables from predictors
-  step_rm(!!all_of(miss_10_vars)) %>% # Remove variables with >10% missing data
+  step_rm(dmg_immigration_year, med_fev) %>% # Remove variables with >10% missing data
   step_impute_knn(all_predictors(), neighbors = 3) %>% # Handle missing data with KNN imputation
   step_date(
     all_date_predictors(),
@@ -2722,6 +3299,13 @@ xgb_rec <- recipe(outcome ~ ., data = df_train, strings_as_factors = FALSE) %>%
 ```
 :::
 
+:::: notes
+::: {dir="rtl"}
+- **עבודה עם LLM:** אפשר לבקש ממנו להסביר כל שלב ב-recipe או להציע שלבים חסרים.
+- **מה לבדוק:** שכל שלב נאמד רק על נתוני האימון, שהסדר הגיוני (למשל נרמול אחרי יצירת משתני דמה), ושאין משתנה שנמדד אחרי התוצא או נגזר ממנו.
+:::
+::::
+
 ## Step 4: Model Specification & Tuning
 
 We define our models using the `parsnip` package. Note the `penalty = tune()` and `trees = tune()`, etc. These are placeholders that tell tidymodels we want to find the best values for these hyperparameters during tuning.
@@ -2768,13 +3352,13 @@ xgb_wf <- workflow() %>%
 ```
 :::
 
-## Step 6: Hyperparameter Tuning - define grind
+## Step 6: Hyperparameter Tuning - define grid
 
 Now we find the optimal hyperparameters using our cross-validation folds.
 
--   For LASSO, we test 100 different values for the penalty (λ).
+- For LASSO, we test 100 different values for the penalty (λ).
 
--   For XGBoost, we use a `grid_space_filling` design to efficiently test 500 different combinations of its many hyperparameters.
+- For XGBoost, we use a `grid_space_filling` design to efficiently test 500 different combinations of its many hyperparameters.
 
 ::: {style="font-size:1.6em"}
 ```{r}
@@ -2800,7 +3384,7 @@ xgb_grid <- grid_space_filling(
 ```
 :::
 
-## Step 6: Hyperparameter Tuning - define grind
+## Step 6: Hyperparameter Tuning - define grid
 
 The `tune_grid` function automates the process of fitting the model on each CV fold for each hyperparameter combination and evaluating the performance.
 
@@ -2844,7 +3428,7 @@ plan(sequential) # Return to sequential processing
 
 ## Step 6: Hyperparameter Tuning - Tuning Results
 
-Visualizing the tuning results helps us understand how hyperparameters affect performance. The plot shows the ROC AUC for each penalty value tested for the LASSO model. We want to pick the penalty that gives the highest AUC.
+Visualizing the tuning results helps us understand how hyperparameters affect performance. The plots show the ROC AUC and PR AUC for each value tested (left: LASSO penalty, right: XGBoost hyperparameters). We want to pick the values that give the highest AUC.
 
 ::::: columns
 ::: {.column width="50%"}
@@ -2852,6 +3436,18 @@ Visualizing the tuning results helps us understand how hyperparameters affect pe
 #| fig-height: 6
 lasso_res %>%
   collect_metrics() %>%
+  filter(.metric == "roc_auc") %>%
+  # PR AUC recalculated for the centenarian class (second factor level)
+  bind_rows(
+    lasso_res %>%
+      select(id, .predictions) %>%
+      unnest(.predictions) %>%
+      group_by(id, penalty) %>%
+      average_precision(outcome, .pred_centenarian, event_level = "second") %>%
+      group_by(penalty) %>%
+      summarise(mean = mean(.estimate), .groups = "drop") %>%
+      mutate(.metric = "pr_auc")
+  ) %>%
   ggplot(aes(penalty, mean, color = .metric)) +
   geom_line(size = 1.5, alpha = 0.6) +
   geom_point(size = 2) +
@@ -2866,6 +3462,18 @@ lasso_res %>%
 #| fig-height: 6
 xgb_res %>%
   collect_metrics() %>%
+  filter(.metric == "roc_auc") %>%
+  # PR AUC recalculated for the centenarian class (second factor level)
+  bind_rows(
+    xgb_res %>%
+      select(id, .predictions) %>%
+      unnest(.predictions) %>%
+      group_by(id, mtry, trees, min_n, tree_depth, learn_rate, loss_reduction, sample_size) %>%
+      average_precision(outcome, .pred_centenarian, event_level = "second") %>%
+      group_by(mtry, trees, min_n, tree_depth, learn_rate, loss_reduction, sample_size) %>%
+      summarise(mean = mean(.estimate), .groups = "drop") %>%
+      mutate(.metric = "pr_auc")
+  ) %>%
   pivot_longer(cols = c(mtry, trees, min_n, tree_depth, learn_rate, loss_reduction, sample_size), 
   names_to = "var", values_to = "val") %>%
   ggplot(aes(val, mean, color = var)) +
@@ -2910,7 +3518,7 @@ final_xgb_fit <- final_xgb %>% last_fit(df_split)
 
 ## Step 8: Final Model Evaluation
 
-The `collect_metrics()` function shows the performance on the hold-out test set. We can see that the XGBoost model achieved a higher ROC AUC and PR AUC compared to the LASSO model.
+The `collect_metrics()` function shows the performance on the hold-out test set. We can see that the XGBoost model achieved a higher ROC AUC (and PR AUC, as shown earlier) compared to the LASSO model, along with a slightly better (lower) Brier score, while accuracy was identical.
 
 ```{r}
 #| echo: false
@@ -2946,6 +3554,13 @@ knitr::kable(
 )
 ```
 
+:::: notes
+::: {dir="rtl"}
+- **עבודה עם LLM:** אפשר לבקש ממנו לנסח את פסקת התוצאות מתוך הטבלה.
+- **מה לבדוק:** כל מספר מול הפלט המקורי, ושהסיכום לא מגזים בגודל ההבדלים ולא מתעלם ממדדים שאינם תומכים במסקנה. כאן ל-XGBoost יש ROC AUC גבוה יותר, אבל היתרון ב-Brier Score קטן, וה-accuracy זהה.
+:::
+::::
+
 # Explainable AI: Opening the Black Box
 
 ## Why We Need Explainable AI (XAI)
@@ -2954,17 +3569,17 @@ While models like XGBoost are powerful, their complexity makes them "black boxes
 
 XAI methods help us understand:
 
--   What features are most important? (Global interpretation)
+- What features are most important for the model's predictions? (Global interpretation)
 
--   Why did the model make a specific prediction for a single patient? (Local interpretation)
+- Why did the model make a specific prediction for a single patient? (Local interpretation)
 
--   How does a feature's value affect the prediction? (Feature effects)
+- How does a feature's value affect the prediction? (Feature effects)
 
-This is crucial for clinical trust, model debugging, and discovering new insights.
+This is crucial for clinical trust, model debugging, and generating new hypotheses.
 
 ## LASSO Coefficients
 
-LASSO provides direct interpretability through its coefficients.
+LASSO provides direct interpretability through its coefficients, which reflect predictive associations, not causal effects.
 
 ```{r}
 lasso_imp_vars %>%
@@ -2982,33 +3597,37 @@ lasso_imp_vars %>%
 
 SHAP is a leading XAI method based on game theory. It calculates the contribution of each feature to a prediction for each individual observation.
 
--   **Analogy**: Imagine the model prediction is a team's final score. SHAP tells you how much "credit" each player (feature) deserves for that score, considering all possible combinations of players.
+- **Analogy**: Imagine the model prediction is a team's final score. SHAP tells you how much "credit" each player (feature) deserves for that score, considering all possible combinations of players.
 
--   **Output**: A SHAP value for every feature for every prediction.
+- **Output**: A SHAP value for every feature for every prediction.
 
-    -   **Positive** SHAP value: Pushes the prediction **towards the outcome** (centenarian).
+  - **Positive** SHAP value: Pushes the prediction **towards the outcome** (centenarian).
 
-    -   **Negative** SHAP value: Pushes the prediction **away from the outcome**.
+  - **Negative** SHAP value: Pushes the prediction **away from the outcome**.
+
+- **Remember the question**: SHAP explains the model's *prediction*; an important predictor is not necessarily a *cause*.
 
 ## SHAP Summary Plot
 
 ::::: columns
 ::: {.column width="50%"}
-**Systolic Blood Pressure** is the most important feature.
+**Systolic Blood Pressure** is the most important feature for the model's predictions.
 
--   Low SBP (purple dots) have positive SHAP values, meaning they push the prediction towards becoming a centenarian.
+- Low SBP (purple dots) have positive SHAP values, meaning they push the prediction towards becoming a centenarian.
 
--   High SBP (yellow dots) have negative SHAP values, pushing the prediction away from it.
+- High SBP (yellow dots) have negative SHAP values, pushing the prediction away from it.
 
 **Smoking Status** is also important.
 
--   Being a smoker (yellow dot, since it's a dummy variable) has a negative SHAP value, decreasing the chance of being a centenarian.
+- Being a smoker (yellow dot, since it's a dummy variable) has a negative SHAP value, decreasing the predicted chance of being a centenarian.
 :::
 
 ::: {.column width="50%"}
 ```{r}
 #| fig-height: 8
-shap_xgb$S <- -shap_xgb$S #reverse sign for correct interpretation
+shap_xgb$S <- -shap_xgb$S #reverse sign for correct interpretation (the model predicts not_centenarian)
+shap_xgb$S_inter <- -shap_xgb$S_inter
+shap_xgb$baseline <- -shap_xgb$baseline
 
 sv_importance(
   shap_xgb,
@@ -3022,6 +3641,14 @@ sv_importance(
 :::
 :::::
 
+:::: notes
+::: {dir="rtl"}
+- **עבודה עם LLM:** LLM יכול לתאר גרף SHAP במהירות, אבל הוא מניח שהכיוון נכון.
+- **מה לבדוק:** איזו רמת תוצא המודל חוזה. סכום ערכי ה-SHAP ועוד ה-baseline צריך לשחזר את ה-logit של ההסתברות החזויה.
+- **פרשנות:** ערך SHAP מתאר תרומה לתחזית, לא השפעה סיבתית. "לחץ דם נמוך תרם לתחזית גבוהה יותר" אינו "הורדת לחץ דם מאריכה חיים".
+:::
+::::
+
 ## SHAP Dependence Plot
 
 This plot shows how a single feature's value affects its SHAP value across all samples. It helps us understand the relationship between a feature and the prediction outcome.
@@ -3032,14 +3659,14 @@ This plot shows how a single feature's value affects its SHAP value across all s
 
 ## Key Takeaways
 
--   We demonstrated a complete ML workflow for epidemiological prediction (not **causation**) using R and tidymodels.
+- Start with the question: **description, prediction, or causal inference**? Here we demonstrated a complete ML workflow for **prediction**, using R and tidymodels.
 
--   The tidymodels framework provides a structured and safe workflow for building predictive models.
+- The tidymodels framework provides a structured and safe workflow for building predictive models.
 
--   Preprocessing is crucial step to ensure data quality and model performance.
+- Preprocessing is a crucial step to ensure data quality and model performance.
 
--   Cross-validation is essential for robustly tuning hyperparameters and avoiding overfitting.
+- Cross-validation is essential for robustly tuning hyperparameters and avoiding overfitting.
 
--   More complex models like XGBoost can outperform simpler models like LASSO, but at the cost of interpretability.
+- More complex models like XGBoost can outperform simpler models like LASSO, but at the cost of interpretability.
 
--   Explainable AI methods like SHAP are vital for understanding and trusting complex "black box" models in a clinical context.
+- Explainable AI methods like SHAP are vital for understanding and trusting complex "black box" models in a clinical context.

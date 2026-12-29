@@ -1,0 +1,3 @@
+[mcp_servers.positron]
+command = "/bin/sh"
+args = ["/Users/doratias/Library/Application Support/Positron/User/globalStorage/positron.positron-supervisor/mcp/Positron MCP/positron-mcp"]

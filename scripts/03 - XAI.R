@@ -91,8 +91,15 @@ shap_imp_lasso <- lasso_imp_vars %>%
   my_theme_shap +
   theme(legend.position = "none")
 
+# Reverse sign: the XGBoost model predicts not_centenarian (first factor level).
+# The saved shap_xgb keeps the original sign and is reversed in the presentation.
+shap_xgb_rev <- shap_xgb
+shap_xgb_rev$S <- -shap_xgb$S
+shap_xgb_rev$S_inter <- -shap_xgb$S_inter
+shap_xgb_rev$baseline <- -shap_xgb$baseline
+
 shap_imp_xgb <- sv_importance(
-  shap_xgb,
+  shap_xgb_rev,
   kind = "beeswarm",
   show_numbers = FALSE,
   max_display = var_num

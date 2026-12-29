@@ -28,7 +28,8 @@ plan(multisession, workers = all_cores - 1)
 ctl_grid <- control_resamples(
   save_pred = TRUE,
   save_workflow = TRUE,
-  parallel_over = 'everything'
+  parallel_over = 'everything',
+  event_level = "second" # centenarian is the second factor level
 )
 
 get_lm_coefs <- function(x) {
@@ -40,6 +41,7 @@ ctl_grid_lasso <- control_grid(
   save_pred = TRUE,
   save_workflow = TRUE,
   parallel_over = 'everything',
+  event_level = "second", # centenarian is the second factor level
   extract = get_lm_coefs
 )
 
@@ -51,7 +53,7 @@ load("data/syn_data.RData")
 ml_df <- syn %>%
   mutate(id = row_number(), .before = dmg_admission_age) %>% # Add ID column for realism
   mutate(
-    outcome = factor(outcome, levels = c("centenarian", "not_centenarian"))
+    outcome = factor(outcome, levels = c("not_centenarian", "centenarian"))
   ) %>% # Ensure correct outcome reference level
   mutate_if(is.logical, as.factor) # Convert logicals to factors for modeling
 
@@ -319,6 +321,10 @@ xgb_train_fit <- fit_resamples(
 )
 
 plan(sequential)
+
+# Prepared recipes (saved with the models)
+lasso_prep <- prep(lasso_rec)
+xgb_prep <- prep(xgb_rec)
 
 save(
   ml_df,

@@ -73,7 +73,7 @@ lasso_roc <- final_lasso_fit %>%
     model = paste0(
       roc_bootstrap[1, 1],
       " - ",
-      sprintf(roc_bootstrap[1, 2], fmt = '%#.3f'),
+      sprintf(roc_auc(collect_predictions(final_lasso_fit), outcome, .pred_centenarian, event_level = "second")$.estimate, fmt = '%#.3f'),
       " (",
       sprintf(roc_bootstrap[1, 4, drop = TRUE], fmt = '%#.3f'),
       "-",
@@ -90,7 +90,7 @@ xgb_roc <- final_xgb_fit %>%
     model = paste0(
       roc_bootstrap[2, 1],
       " - ",
-      sprintf(roc_bootstrap[2, 2], fmt = '%#.3f'),
+      sprintf(roc_auc(collect_predictions(final_xgb_fit), outcome, .pred_centenarian, event_level = "second")$.estimate, fmt = '%#.3f'),
       " (",
       sprintf(roc_bootstrap[2, 4, drop = TRUE], fmt = '%#.3f'),
       "-",
@@ -110,7 +110,7 @@ lasso_pr <- final_lasso_fit %>%
     model = paste0(
       pr_bootstrap[1, 1],
       " - ",
-      sprintf(pr_bootstrap[1, 2], fmt = '%#.3f'),
+      sprintf(pr_auc(collect_predictions(final_lasso_fit), outcome, .pred_centenarian, event_level = "second")$.estimate, fmt = '%#.3f'),
       " (",
       sprintf(pr_bootstrap[1, 4, drop = TRUE], fmt = '%#.3f'),
       "-",
@@ -127,7 +127,7 @@ xgb_pr <- final_xgb_fit %>%
     model = paste0(
       pr_bootstrap[2, 1],
       " - ",
-      sprintf(pr_bootstrap[2, 2], fmt = '%#.3f'),
+      sprintf(pr_auc(collect_predictions(final_xgb_fit), outcome, .pred_centenarian, event_level = "second")$.estimate, fmt = '%#.3f'),
       " (",
       sprintf(pr_bootstrap[2, 4, drop = TRUE], fmt = '%#.3f'),
       "-",
