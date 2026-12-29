@@ -6,25 +6,28 @@
 <script src="site_libs/quarto-html/tippy.umd.min.js"></script>
 <link href="site_libs/quarto-html/tippy.css" rel="stylesheet">
 <link href="site_libs/quarto-html/light-border.css" rel="stylesheet">
-<link href="site_libs/quarto-html/quarto-syntax-highlighting-15634bcf2e68342d4ad2dfa704d543f6.css" rel="stylesheet" id="quarto-text-highlighting-styles"><meta charset="utf-8">
-  <meta name="generator" content="quarto-1.9.38">
+<link href="site_libs/quarto-html/quarto-syntax-highlighting-c93025ad43199b37c97217bfed81a3d5.css" rel="stylesheet" id="quarto-text-highlighting-styles"><meta charset="utf-8">
+  <meta name="generator" content="quarto-1.11.10">
 
-  <meta name="author" content="Dr.&nbsp;Dor Atias, MD-MPH">
-  <meta name="dcterms.date" content="2026-01-07">
+  <meta name="author" content="Dr.&nbsp;Dor Atias-Tzur, MD-MPH">
+  <meta name="dcterms.date" content="2026-12-30">
   <title>Machine Learning in Epidemiology</title>
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, minimal-ui">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <link rel="stylesheet" href="site_libs/revealjs/dist/reset.css">
   <link rel="stylesheet" href="site_libs/revealjs/dist/reveal.css">
   <style>
     /* Default styles provided by pandoc.
     ** See https://pandoc.org/MANUAL.html#variables-for-html for config info.
     */
-    code{white-space: pre-wrap;}
     span.smallcaps{font-variant: small-caps;}
-    div.columns{display: flex; gap: min(4vw, 1.5em);}
-    div.column{flex: auto; overflow-x: auto;}
+    div.columns{display: flex; gap: 1.5em;}
+    div.column{flex: auto;}
+    @media screen {
+    div.columns{gap: min(4vw, 1.5em);}
+    div.column{overflow-x: auto;}
+    }
     div.hanging-indent{margin-left: 1.5em; text-indent: -1.5em;}
     ul.task-list{list-style: none;}
     ul.task-list li input[type="checkbox"] {
@@ -99,7 +102,7 @@
     code span.vs { color: #20794d; } /* VerbatimString */
     code span.wa { color: #5e5e5e; font-style: italic; } /* Warning */
   </style>
-  <link rel="stylesheet" href="site_libs/revealjs/dist/theme/quarto-fa4c145eae2bb4cdf11c24c40bc0a9b1.css">
+  <link rel="stylesheet" href="site_libs/revealjs/dist/theme/quarto-c349eac2259e3e614b20bd1b5a1289fb.css">
   <link href="site_libs/revealjs/plugin/quarto-line-highlight/line-highlight.css" rel="stylesheet">
   <link href="site_libs/revealjs/plugin/reveal-menu/menu.css" rel="stylesheet">
   <link href="site_libs/revealjs/plugin/reveal-menu/quarto-menu.css" rel="stylesheet">
@@ -205,7 +208,7 @@
 <div class="quarto-title-authors">
 <div class="quarto-title-author">
 <div class="quarto-title-author-name">
-Dr.&nbsp;Dor Atias, MD-MPH 
+Dr.&nbsp;Dor Atias-Tzur, MD-MPH
 </div>
         <p class="quarto-title-affiliation">
             Tel-Aviv University
@@ -213,14 +216,14 @@ Dr.&nbsp;Dor Atias, MD-MPH
     </div>
 </div>
 
-  <p class="date">2026-01-07</p>
+  <p class="date">2026-12-30</p>
 </section>
 <section id="learning-objectives" class="slide level2">
 <h2>Learning Objectives</h2>
 <p>By the end of this lecture, you will be able to:</p>
 <ul>
-<li class="fragment"><strong>Distinguish</strong> between machine learning and traditional epidemiological approaches</li>
-<li class="fragment"><strong>Recognize</strong> when ML is appropriate vs.&nbsp;traditional methods</li>
+<li class="fragment"><strong>Distinguish</strong> between descriptive, predictive, and causal research questions</li>
+<li class="fragment"><strong>Recognize</strong> how the research question guides the choice between regression models and more flexible ML algorithms</li>
 <li class="fragment"><strong>Understand</strong> core ML concepts: the ML workflow, models, overfitting, cross-validation</li>
 <li class="fragment"><strong>Implement</strong> ML workflows using R and tidymodels</li>
 <li class="fragment"><strong>Evaluate</strong> model performance using appropriate metrics</li>
@@ -243,15 +246,15 @@ Dr.&nbsp;Dor Atias, MD-MPH
 <section id="a-roadmap-for-this-lecture" class="slide level2">
 <h2>A roadmap for this lecture</h2>
 <ul>
-<li><p>This lecture is based on our published research: <a href="https://doi.org/10.1016/j.annepidem.2025.07.024">Machine learning in epidemiology: An introduction, comparison with traditional methods, and a case study of predicting extreme longevity</a> - elaborated information can be found there</p>
+<li><p>This lecture is based on our published research: <a href="https://doi.org/10.1016/j.annepidem.2025.07.024">Machine learning in epidemiology: An introduction, comparison with traditional methods, and a case study of predicting extreme longevity</a> - more detailed information can be found there</p>
 <ul>
 <li><p>Prospective cohort of <strong>10,059 middle-aged Israeli men,</strong> median entry age 49; <strong>6.9% reached age ≥95.</strong></p></li>
-<li><p>R<strong>ecruited in 1963</strong>, with repeat assessments in 1965 and 1968</p></li>
+<li><p><strong>Recruited in 1963</strong>, with repeat assessments in 1965 and 1968</p></li>
 <li><p>Long-term follow-up to ensure capture of survival to advanced ages</p></li>
 <li><p>The target outcome is <strong>near-centenarianism</strong>, defined pragmatically as <strong>survival to age 95 years or older</strong> (rather than ≥100, due to rarity).&nbsp;</p></li>
 <li><p>The <strong>prediction task</strong> is a supervised, individual-level <strong>binary classification</strong>: using <strong>midlife predictors</strong> spanning demographic, clinical, lifestyle/physical activity, occupational, family, and dietary factors (146 modeled variables) to predict who will reach <strong>≥95 years</strong>.</p></li>
 </ul></li>
-<li><p>The data in this lecture was synthetically made with <a href="https://www.synthpop.org.uk">synthpop</a> package in R based on the original dataset</p></li>
+<li><p>The data in this lecture was synthetically made with the <a href="https://www.synthpop.org.uk">synthpop</a> package in R based on the original dataset</p></li>
 <li><p>The scripts and data for this lecture can be found in my <a href="https://github.com/doratiass/ml_for_epidemiology">GitHub repository</a></p></li>
 <li><p><strong>StatQuest</strong> <a href="https://statquest.org">website</a> and <a href="https://www.youtube.com/@statquest">YouTube channel</a> by <strong>Josh Starmer</strong> - great resource for learning ML concepts</p></li>
 </ul>
@@ -288,44 +291,32 @@ Dr.&nbsp;Dor Atias, MD-MPH
 <div class="columns">
 <div class="column" style="width:50%;">
 <h3 id="data-are-bigger">📊 Data are bigger</h3>
-<p><strong>Exponential Growth:</strong></p>
 <ul>
-<li>Electronic health records everywhere</li>
-<li>Genomics becoming routine</li>
-<li>Wearable devices widespread</li>
-<li>High-resolution medical imaging</li>
+<li>Electronic health records</li>
+<li>Genomics, imaging, wearables</li>
 </ul>
-<p><em>We’re drowning in data but starving for insights</em></p>
+<p><em>Drowning in data, starving for insights</em></p>
 <hr>
 <h3 id="problems-are-messier">🧩 Problems are messier</h3>
-<p><strong>New Complexities:</strong></p>
 <ul>
-<li>Multiple chronic conditions per patient</li>
-<li>Rare diseases being recorded</li>
-<li>High dimensional data</li>
-<li>Dynamic health trajectories</li>
+<li>Multiple chronic conditions</li>
+<li>High-dimensional, dynamic data</li>
 </ul>
-<p><em>Traditional methods hit their limits</em></p>
+<p><em>Simple models may miss complex patterns</em></p>
 </div><div class="column" style="width:50%;">
 <h3 id="medicine-is-personalized">🎯 Medicine is personalized</h3>
-<p><strong>Individual Focus:</strong></p>
 <ul>
-<li>Risk assessment individualized</li>
-<li>Dosing optimized per person</li>
-<li>Genetic guided therapies</li>
-<li>Tailored prevention strategies</li>
+<li>Individual risk assessment</li>
+<li>Tailored treatment and prevention</li>
 </ul>
-<p><em>One-size-fits-all is obsolete</em></p>
+<p><em>One size does not fit all</em></p>
 <hr>
 <h3 id="compute-is-accessible">💻 Compute is accessible</h3>
-<p><strong>Infrastructure Ready:</strong></p>
 <ul>
-<li>Cloud computing democratized</li>
-<li>GPU processing power accessible</li>
-<li>Open-source tools proliferated</li>
-<li>Storage costs plummeted</li>
+<li>Cloud and GPU computing</li>
+<li>Open-source tools</li>
 </ul>
-<p><em>The computational barrier dissolved</em></p>
+<p><em>The computational barrier is lower than ever</em></p>
 </div></div>
 <aside class="notes">
 <p>Emphasize that this isn’t just about having better computers—it’s about the convergence of multiple trends creating a unique opportunity for healthcare improvement.</p>
@@ -387,49 +378,72 @@ Dr.&nbsp;Dor Atias, MD-MPH
           display:block!important;
       }</style></aside>
 </section>
-<section id="prediction-vs.-causation-different-tools-for-different-questions" class="slide level2">
-<h2>Prediction vs.&nbsp;Causation: Different Tools for Different Questions</h2>
+<section id="one-cohort-three-different-questions" class="slide level2">
+<h2>One Cohort, Three Different Questions</h2>
 <div class="columns">
-<div class="column" style="width:50%;">
-<h3 id="traditional-epidemiological-methods">Traditional Epidemiological Methods</h3>
-<ul>
-<li><p><strong>Causal inference</strong> focus: understanding mechanisms</p></li>
-<li><p>Clear <strong>parametric assumptions</strong></p></li>
-<li><p><strong>Linear</strong> relationships</p></li>
-<li><p>Need for <strong>Pre-specified interactions</strong></p></li>
-<li><p>Relatively parsimonious models</p></li>
-<li><p><strong>Interpretable</strong> coefficients</p></li>
-</ul>
-<blockquote>
-<p><em>“Does smoking <strong>cause</strong> cardiovascular disease?”</em></p>
-</blockquote>
-</div><div class="column" style="width:50%;">
-<h3 id="machine-learning-methods">Machine Learning Methods</h3>
-<ul>
-<li><p>Optimizing <strong>predictions</strong></p></li>
-<li><p><strong>Flexible model</strong> assumptions</p></li>
-<li><p><strong>Non-linear</strong> relationships</p></li>
-<li><p>Discover unknown patterns and <strong>complex interactions</strong></p></li>
-<li><p><strong>High-dimensional</strong> datasets (Large p, p&gt;N)</p></li>
-<li><p>Complex models: <strong>“black box”</strong> by nature</p></li>
-</ul>
-<blockquote>
-<p><em>“<strong>Who</strong> will develop cardiovascular disease?”</em></p>
-</blockquote>
+<div class="column fragment" style="width:33%;">
+<div style="background-color: #f8f9fa; padding: 0.8em; border-radius: 10px; min-height: 17em; box-sizing: border-box;">
+<p><span style="font-size: 1.3em; font-weight: 600;">📋 Description</span></p>
+<p><em>“What proportion of the participants survived to age 95 or older?”</em></p>
+<p><strong>Goal:</strong> describe what was observed in the population</p>
+</div>
+</div><div class="column fragment" style="width:33%;">
+<div style="background-color: #e8f5e8; padding: 0.8em; border-radius: 10px; min-height: 17em; box-sizing: border-box;">
+<p><span style="font-size: 1.3em; font-weight: 600;">🔮 Prediction</span></p>
+<p><em>“Given an individual’s midlife characteristics, what is their probability of surviving to age 95 or older?”</em></p>
+<p><strong>Goal:</strong> estimate an unknown outcome from available information</p>
+</div>
+</div><div class="column fragment" style="width:33%;">
+<div style="background-color: #f8f9fa; padding: 0.8em; border-radius: 10px; min-height: 17em; box-sizing: border-box;">
+<p><span style="font-size: 1.3em; font-weight: 600;">🔀 Causal Inference</span></p>
+<p><em>“Among baseline smokers, how would quitting, compared with continuing to smoke, affect the probability of surviving to age 95 or older?”</em></p>
+<p><strong>Goal:</strong> estimate what would happen under different interventions</p>
+</div>
 </div></div>
-<div class="callout callout-important callout-titled callout-style-default">
+<div class="fragment">
+<div class="callout callout-note callout-titled callout-style-default">
 <div class="callout-body">
 <div class="callout-title">
 <div class="callout-icon-container">
 <i class="callout-icon"></i>
 </div>
-<p><strong>Important</strong></p>
+<p><strong>The question determines the method, the assumptions, and the interpretation</strong></p>
 </div>
 <div class="callout-content">
-<p>Machine learning can also be used for causal inference, but this is outside the scope of this lecture</p>
+<p>The same model, such as <strong>logistic regression</strong>, can serve different tasks. <strong>This lecture focuses on prediction.</strong></p>
 </div>
 </div>
 </div>
+</div>
+<div style="font-size: 0.7em;">
+<p>Hernán MA, Hsu J, Healy B. (2019). A Second Chance to Get Causal Inference Right: A Classification of Data Science Tasks. <em>CHANCE</em>, 32(1), 42–49. <a href="https://doi.org/10.1080/09332480.2019.1579578" class="uri">https://doi.org/10.1080/09332480.2019.1579578</a></p>
+</div>
+<aside class="notes">
+<div dir="rtl">
+<ul>
+<li><strong>שאלת פתיחה (לפני חשיפת העמודות):</strong> “יש לנו עוקבה של יותר מעשרת אלפים גברים עם מידע רפואי, דמוגרפי והתנהגותי ומעקב ארוך טווח. אילו שאלות מחקר אנחנו יכולים לשאול באמצעות הנתונים האלה?” לאסוף 4–5 הצעות, לחשוף את שלוש המשימות אחת אחת, ולבקש מהסטודנטים לשייך כל הצעה למשימה.</li>
+<li><strong>המסר:</strong> ההבחנה היא בין שאלות, לא בין “אפידמיולוגיה מסורתית” ל-ML. רגרסיה ואלגוריתמים של ML יכולים לתרום לכל אחת מהמשימות.</li>
+<li><strong>דוגמה, עישון והישרדות:</strong> נניח ש-COPD הוא מתווך (mediator) של חשיפת העישון הנחקרת (דוגמה מושגית בלבד, המשתנה אינו בנתונים שלנו).
+<ul>
+<li><strong>הסקה סיבתית:</strong> תקנון ל-COPD עלול לחסום חלק מההשפעה הסיבתית הכוללת של העישון.</li>
+<li><strong>חיזוי:</strong> COPD יכול להיות מנבא שימושי, אם הוא זמין בזמן החיזוי ומשפר את ביצועי המודל.</li>
+<li><strong>מסקנה:</strong> בחירת המשתנים תלויה בשאלה המדעית.</li>
+</ul></li>
+<li><strong>להדגיש:</strong> מקדם רגרסיה מתוקנן אינו בהכרח השפעה סיבתית. פרשנות סיבתית דורשת הנחות על מבנה הקשרים בין המשתנים, ובהן היעדר ערפול שיורי.</li>
+<li><strong>עבודה עם LLM:</strong> מודל שפה יכול לכתוב קוד רגרסיה תקין טכנית בלי להבין אם השאלה תיאורית, חיזויית או סיבתית. החוקר צריך להגדיר במפורש את המטרה המדעית, ולבדוק באופן ביקורתי אם הניתוח שהתקבל אכן עונה עליה.</li>
+</ul>
+</div>
+<style type="text/css">
+        span.MJX_Assistive_MathML {
+          position:absolute!important;
+          clip: rect(1px, 1px, 1px, 1px);
+          padding: 1px 0 0 0!important;
+          border: 0!important;
+          height: 1px!important;
+          width: 1px!important;
+          overflow: hidden!important;
+          display:block!important;
+      }</style></aside>
 </section></section>
 <section>
 <section id="core-concepts-of-machine-learning" class="title-slide slide level1 center">
@@ -448,12 +462,84 @@ Dr.&nbsp;Dor Atias, MD-MPH
 <p><strong>Key Insight</strong></p>
 </div>
 <div class="callout-content">
-<p>When using machine learning it is not just algorithms, it’s a <strong>systematic process</strong>. Each step is crucial for success.</p>
+<p>Machine learning is not just algorithms; it’s a <strong>systematic process</strong>. Each step is crucial for success.</p>
 </div>
 </div>
 </div>
 <aside class="notes">
 <p>Emphasize that the overall process is similar to traditional epidemiological studies. We will dive deeper into each step in the following slides.</p>
+<style type="text/css">
+        span.MJX_Assistive_MathML {
+          position:absolute!important;
+          clip: rect(1px, 1px, 1px, 1px);
+          padding: 1px 0 0 0!important;
+          border: 0!important;
+          height: 1px!important;
+          width: 1px!important;
+          overflow: hidden!important;
+          display:block!important;
+      }</style></aside>
+</section>
+<section id="core-concepts-five-questions" class="slide level2 center">
+<h2>Core Concepts: Five Questions</h2>
+<div class="columns">
+<div class="column" style="width:20%;">
+<div style="background-color: #f8f9fa; padding: 0.8em; border-radius: 10px; min-height: 13em; box-sizing: border-box;">
+<p><strong>1. How Models Learn</strong></p>
+<p><em>How does a model learn from data?</em></p>
+</div>
+</div><div class="column" style="width:20%;">
+<div style="background-color: #e8f5e8; padding: 0.8em; border-radius: 10px; min-height: 13em; box-sizing: border-box;">
+<p><strong>2. How Models Generalize</strong></p>
+<p><em>How do we know whether the model learned a generalizable pattern?</em></p>
+</div>
+</div><div class="column" style="width:20%;">
+<div style="background-color: #f8f9fa; padding: 0.8em; border-radius: 10px; min-height: 13em; box-sizing: border-box;">
+<p><strong>3. How Models Are Developed</strong></p>
+<p><em>How do we choose the appropriate level of model complexity?</em></p>
+</div>
+</div><div class="column" style="width:20%;">
+<div style="background-color: #e8f5e8; padding: 0.8em; border-radius: 10px; min-height: 13em; box-sizing: border-box;">
+<p><strong>4. Machine Learning Models</strong></p>
+<p><em>What changes when we allow models to learn more complex relationships?</em></p>
+</div>
+</div><div class="column" style="width:20%;">
+<div style="background-color: #f8f9fa; padding: 0.8em; border-radius: 10px; min-height: 13em; box-sizing: border-box;">
+<p><strong>5. How Models Are Evaluated</strong></p>
+<p><em>What does it actually mean for a prediction model to perform well?</em></p>
+</div>
+</div></div>
+<aside class="notes">
+<div dir="rtl">
+<ul>
+<li><strong>מפת הדרכים של הפרק:</strong> חמש שאלות, וכל אחת נשענת על קודמתה. המפה תחזור בתחילת כל תת-פרק, והחלק הנוכחי יודגש בירוק.</li>
+</ul>
+</div>
+<style type="text/css">
+        span.MJX_Assistive_MathML {
+          position:absolute!important;
+          clip: rect(1px, 1px, 1px, 1px);
+          padding: 1px 0 0 0!important;
+          border: 0!important;
+          height: 1px!important;
+          width: 1px!important;
+          overflow: hidden!important;
+          display:block!important;
+      }</style></aside>
+</section>
+<section id="how-models-learn" class="slide level2 center">
+<h2>1. How Models Learn</h2>
+<p><span style="display: inline-block; width: 19%; min-height: 4em; padding: 0.6em; border-radius: 10px; box-sizing: border-box; vertical-align: top; text-align: center; background-color: #e8f5e8; font-weight: 600;">1. How Models Learn</span> <span style="display: inline-block; width: 19%; min-height: 4em; padding: 0.6em; border-radius: 10px; box-sizing: border-box; vertical-align: top; text-align: center; background-color: #f8f9fa; opacity: 0.6;">2. How Models Generalize</span> <span style="display: inline-block; width: 19%; min-height: 4em; padding: 0.6em; border-radius: 10px; box-sizing: border-box; vertical-align: top; text-align: center; background-color: #f8f9fa; opacity: 0.6;">3. How Models Are Developed</span> <span style="display: inline-block; width: 19%; min-height: 4em; padding: 0.6em; border-radius: 10px; box-sizing: border-box; vertical-align: top; text-align: center; background-color: #f8f9fa; opacity: 0.6;">4. Machine Learning Models</span> <span style="display: inline-block; width: 19%; min-height: 4em; padding: 0.6em; border-radius: 10px; box-sizing: border-box; vertical-align: top; text-align: center; background-color: #f8f9fa; opacity: 0.6;">5. How Models Are Evaluated</span></p>
+<div style="text-align: center; margin-top: 1.5em; font-size: 1.4em;">
+<p><em>How does a model learn from data?</em></p>
+</div>
+<aside class="notes">
+<div dir="rtl">
+<ul>
+<li><strong>שאלה לכיתה:</strong> מה בעצם “לומדת” רגרסיה לוגיסטית כשמריצים אותה? מה המחשב מחפש?</li>
+<li><strong>הכיוון:</strong> למידה היא אופטימיזציה. המודל מחפש פרמטרים שממזערים פונקציית הפסד.</li>
+</ul>
+</div>
 <style type="text/css">
         span.MJX_Assistive_MathML {
           position:absolute!important;
@@ -493,7 +579,7 @@ Dr.&nbsp;Dor Atias, MD-MPH
 <ul>
 <li>No known outcomes</li>
 <li>Discover structure in data</li>
-<li>Like organizing library without categories</li>
+<li>Like organizing a library without categories</li>
 <li><strong>Examples:</strong> Patient clustering, pattern discovery, disease subtyping</li>
 </ul>
 <div class="cell">
@@ -506,7 +592,6 @@ Dr.&nbsp;Dor Atias, MD-MPH
 </div>
 </div>
 </div></div>
-<div title="Machine Learning Beyond LLMs">
 <div class="callout callout-tip callout-titled callout-style-default">
 <div class="callout-body">
 <div class="callout-title">
@@ -517,7 +602,6 @@ Dr.&nbsp;Dor Atias, MD-MPH
 </div>
 <div class="callout-content">
 <p><strong>Machine learning and AI are not limited to the large language models (LLMs)</strong> everyone hears about today. In this lecture, <strong>we focus on supervised learning models</strong>.</p>
-</div>
 </div>
 </div>
 </div>
@@ -542,8 +626,8 @@ Dr.&nbsp;Dor Atias, MD-MPH
 <p><span class="math display">\[\text{Likelihood}(\theta) = \prod_{i=1}^{m} [\hat{y}^{(i)}]^{y^{(i)}} [1 - \hat{y}^{(i)}]^{1-y^{(i)}}\]</span></p>
 <h3 id="key-characteristics">Key Characteristics</h3>
 <ul>
-<li><strong>High interpretability</strong>: Coefficients have direct clinical meaning</li>
-<li><strong>Reseachers involvement:</strong> Manual variable selection and interactions</li>
+<li><strong>High interpretability</strong>: Coefficients translate to odds ratios (associations, not automatically causal effects)</li>
+<li><strong>Researcher involvement:</strong> Manual variable selection and interactions</li>
 <li><strong>Linear assumption</strong>: Assumes linear relationship between predictors and log-odds</li>
 <li><strong>Cannot handle missing data</strong>: Needs complete cases or imputation</li>
 <li><strong>Limited to p &lt; N scenarios</strong>: Not suitable when predictors exceed observations</li>
@@ -631,6 +715,24 @@ Dr.&nbsp;Dor Atias, MD-MPH
 </table>
 </div>
 </div>
+<aside class="notes">
+<div dir="rtl">
+<ul>
+<li><strong>הגשר בין אפידמיולוגיה ל-ML:</strong> זו אותה רגרסיה לוגיסטית המוכרת מאפידמיולוגיה. בהמשך נשתמש בה למשימת חיזוי, ולכן נשפוט אותה לפי ביצועים על נתונים חדשים.</li>
+<li><strong>פרשנות:</strong> יחס הסיכויים המתוקנן בטבלה מתאר קשר בהינתן שאר המשתנים במודל, ולא בהכרח השפעה סיבתית.</li>
+</ul>
+</div>
+<style type="text/css">
+        span.MJX_Assistive_MathML {
+          position:absolute!important;
+          clip: rect(1px, 1px, 1px, 1px);
+          padding: 1px 0 0 0!important;
+          border: 0!important;
+          height: 1px!important;
+          width: 1px!important;
+          overflow: hidden!important;
+          display:block!important;
+      }</style></aside>
 </section>
 <section id="loss-function-the-cost-of-being-wrong" class="slide level2">
 <h2>Loss Function: “The Cost of Being Wrong”</h2>
@@ -642,7 +744,7 @@ Dr.&nbsp;Dor Atias, MD-MPH
 <li><p>Likelihood rewards models that assign <strong>high probability to what actually happened</strong></p></li>
 <li><p>Negative log converts that into a <strong>penalty</strong>: smaller is better</p></li>
 <li><p>Logistic regression training = minimizing <strong>log-loss</strong> on training data</p></li>
-<li><p><strong>Different loss functions for algorithms</strong>: e.g., squared error for regression, log-likelihood etc.</p></li>
+<li><p><strong>Different loss functions for algorithms</strong>: e.g., squared error for regression, negative log-likelihood for classification, etc.</p></li>
 </ul>
 <div class="callout callout-tip callout-titled callout-style-default">
 <div class="callout-body">
@@ -677,17 +779,16 @@ Dr.&nbsp;Dor Atias, MD-MPH
 <p><span class="math display">\[\text{Log-Loss} = -\frac{1}{m} \sum_{i=1}^{m} [y^{(i)} \log(\hat{y}^{(i)}) + (1 - y^{(i)}) \log(1 - \hat{y}^{(i)})]\]</span></p>
 <p>Where:</p>
 <ul>
-<li><p><span class="math inline">\(y_i\)</span> = actual outcome (0 or 1)</p></li>
+<li><p><span class="math inline">\(y^{(i)}\)</span> = actual outcome (0 or 1)</p></li>
 <li><p><span class="math inline">\(\hat{y}^{(i)}\)</span> = predicted probability</p></li>
 <li><p><span class="math inline">\(m\)</span> = number of observations</p></li>
 </ul>
 <p><strong>Intuition</strong>:</p>
 <ul>
-<li><p>When <span class="math inline">\(y_i = 1\)</span> and <span class="math inline">\(\hat{y}^{(i)}\)</span> is small → Large penalty</p></li>
-<li><p>When <span class="math inline">\(y_i = 0\)</span> and <span class="math inline">\(\hat{y}^{(i)}\)</span> is large → Large penalty</p></li>
+<li><p>When <span class="math inline">\(y^{(i)} = 1\)</span> and <span class="math inline">\(\hat{y}^{(i)}\)</span> is small → Large penalty</p></li>
+<li><p>When <span class="math inline">\(y^{(i)} = 0\)</span> and <span class="math inline">\(\hat{y}^{(i)}\)</span> is large → Large penalty</p></li>
 <li><p>Perfect predictions → Zero loss</p></li>
 </ul>
-<div title="Can we predict too well?">
 <div class="callout callout-note callout-titled callout-style-default">
 <div class="callout-body">
 <div class="callout-title">
@@ -701,7 +802,31 @@ Dr.&nbsp;Dor Atias, MD-MPH
 </div>
 </div>
 </div>
+</section>
+<section id="how-models-generalize" class="slide level2 center">
+<h2>2. How Models Generalize</h2>
+<p><span style="display: inline-block; width: 19%; min-height: 4em; padding: 0.6em; border-radius: 10px; box-sizing: border-box; vertical-align: top; text-align: center; background-color: #f8f9fa; opacity: 0.6;">1. How Models Learn</span> <span style="display: inline-block; width: 19%; min-height: 4em; padding: 0.6em; border-radius: 10px; box-sizing: border-box; vertical-align: top; text-align: center; background-color: #e8f5e8; font-weight: 600;">2. How Models Generalize</span> <span style="display: inline-block; width: 19%; min-height: 4em; padding: 0.6em; border-radius: 10px; box-sizing: border-box; vertical-align: top; text-align: center; background-color: #f8f9fa; opacity: 0.6;">3. How Models Are Developed</span> <span style="display: inline-block; width: 19%; min-height: 4em; padding: 0.6em; border-radius: 10px; box-sizing: border-box; vertical-align: top; text-align: center; background-color: #f8f9fa; opacity: 0.6;">4. Machine Learning Models</span> <span style="display: inline-block; width: 19%; min-height: 4em; padding: 0.6em; border-radius: 10px; box-sizing: border-box; vertical-align: top; text-align: center; background-color: #f8f9fa; opacity: 0.6;">5. How Models Are Evaluated</span></p>
+<div style="text-align: center; margin-top: 1.5em; font-size: 1.4em;">
+<p><em>How do we know whether the model learned a generalizable pattern?</em></p>
 </div>
+<aside class="notes">
+<div dir="rtl">
+<ul>
+<li><strong>מעבר:</strong> ראינו איך מודל מתאים את עצמו לנתונים. האם התאמה טובה לנתונים שכבר ראינו מספיקה?</li>
+<li><strong>הכיוון:</strong> מה שחשוב הוא הביצוע על אנשים שהמודל לא ראה.</li>
+</ul>
+</div>
+<style type="text/css">
+        span.MJX_Assistive_MathML {
+          position:absolute!important;
+          clip: rect(1px, 1px, 1px, 1px);
+          padding: 1px 0 0 0!important;
+          border: 0!important;
+          height: 1px!important;
+          width: 1px!important;
+          overflow: hidden!important;
+          display:block!important;
+      }</style></aside>
 </section>
 <section id="the-bias-variance-trade-off" class="slide level2 center">
 <h2>The Bias-Variance Trade-off</h2>
@@ -859,6 +984,48 @@ Dr.&nbsp;Dor Atias, MD-MPH
 </div>
 </div>
 </div></div>
+<aside class="notes">
+<div dir="rtl">
+<ul>
+<li><strong>עבודה עם LLM:</strong> אפשר לבקש קוד לפיצול הנתונים, אבל חייבים לתאר את מבנה הנתונים: מדידות חוזרות, אשכולות, ציר זמן.</li>
+<li><strong>טעות נפוצה:</strong> קוד שמבצע השלמת ערכים חסרים, נרמול או בחירת משתנים על כל הנתונים לפני הפיצול. זו דליפת מידע, והקוד ירוץ בלי שום שגיאה.</li>
+</ul>
+</div>
+<style type="text/css">
+        span.MJX_Assistive_MathML {
+          position:absolute!important;
+          clip: rect(1px, 1px, 1px, 1px);
+          padding: 1px 0 0 0!important;
+          border: 0!important;
+          height: 1px!important;
+          width: 1px!important;
+          overflow: hidden!important;
+          display:block!important;
+      }</style></aside>
+</section>
+<section id="how-models-are-developed" class="slide level2 center">
+<h2>3. How Models Are Developed</h2>
+<p><span style="display: inline-block; width: 19%; min-height: 4em; padding: 0.6em; border-radius: 10px; box-sizing: border-box; vertical-align: top; text-align: center; background-color: #f8f9fa; opacity: 0.6;">1. How Models Learn</span> <span style="display: inline-block; width: 19%; min-height: 4em; padding: 0.6em; border-radius: 10px; box-sizing: border-box; vertical-align: top; text-align: center; background-color: #f8f9fa; opacity: 0.6;">2. How Models Generalize</span> <span style="display: inline-block; width: 19%; min-height: 4em; padding: 0.6em; border-radius: 10px; box-sizing: border-box; vertical-align: top; text-align: center; background-color: #e8f5e8; font-weight: 600;">3. How Models Are Developed</span> <span style="display: inline-block; width: 19%; min-height: 4em; padding: 0.6em; border-radius: 10px; box-sizing: border-box; vertical-align: top; text-align: center; background-color: #f8f9fa; opacity: 0.6;">4. Machine Learning Models</span> <span style="display: inline-block; width: 19%; min-height: 4em; padding: 0.6em; border-radius: 10px; box-sizing: border-box; vertical-align: top; text-align: center; background-color: #f8f9fa; opacity: 0.6;">5. How Models Are Evaluated</span></p>
+<div style="text-align: center; margin-top: 1.5em; font-size: 1.4em;">
+<p><em>How do we choose the appropriate level of model complexity?</em></p>
+</div>
+<aside class="notes">
+<div dir="rtl">
+<ul>
+<li><strong>מעבר:</strong> ראינו שמודל מורכב מדי משנן ומודל פשוט מדי מפספס. עכשיו: איך בוחרים את מידת המורכבות בפועל, בלי להציץ בסט המבחן?</li>
+</ul>
+</div>
+<style type="text/css">
+        span.MJX_Assistive_MathML {
+          position:absolute!important;
+          clip: rect(1px, 1px, 1px, 1px);
+          padding: 1px 0 0 0!important;
+          border: 0!important;
+          height: 1px!important;
+          width: 1px!important;
+          overflow: hidden!important;
+          display:block!important;
+      }</style></aside>
 </section>
 <section id="regularization" class="slide level2">
 <h2>Regularization</h2>
@@ -960,18 +1127,16 @@ Dr.&nbsp;Dor Atias, MD-MPH
 <section id="lasso-coefficient-comparison-different-penalties" class="slide level2">
 <h2>LASSO Coefficient Comparison: Different Penalties</h2>
 
-<img data-src="ml_for_epidemiology_files/figure-revealjs/unnamed-chunk-10-1.png" class="r-stretch"><div title="How can we tell whats the best penalty?">
-<div class="callout callout-note callout-titled callout-style-default">
+<img data-src="ml_for_epidemiology_files/figure-revealjs/unnamed-chunk-10-1.png" class="r-stretch"><div class="callout callout-note callout-titled callout-style-default">
 <div class="callout-body">
 <div class="callout-title">
 <div class="callout-icon-container">
 <i class="callout-icon"></i>
 </div>
-<p><strong>How can we tell whats the best penalty?</strong></p>
+<p><strong>How can we tell what’s the best penalty?</strong></p>
 </div>
 <div class="callout-content">
-<p>The best penalty (λ) is typically chosen in hyperparameter tuning via cross-validation, selecting the value produce the optimal model performance.</p>
-</div>
+<p>The best penalty (λ) is typically chosen in hyperparameter tuning via cross-validation, selecting the value that produces the optimal model performance.</p>
 </div>
 </div>
 </div>
@@ -988,7 +1153,7 @@ Dr.&nbsp;Dor Atias, MD-MPH
 <li><strong>Not learned from data</strong>: We set them manually based on systematic testing</li>
 <li><strong>Control the learning process</strong>: They determine how the algorithm behaves during training</li>
 <li><strong>Model-specific</strong>: Different algorithms have different hyperparameters</li>
-<li><strong>Critical for performance</strong>: Poor hyperparameter choices can lead to suboptimal models and effect computational requirements</li>
+<li><strong>Critical for performance</strong>: Poor hyperparameter choices can lead to suboptimal models and affect computational requirements</li>
 </ul>
 </div><div class="column" style="width:40%;">
 <h3 id="examples-in-epidemiology">Examples in Epidemiology:</h3>
@@ -1032,7 +1197,6 @@ Dr.&nbsp;Dor Atias, MD-MPH
 <li>Common in model tuning with limited runs</li>
 </ul></li>
 </ul>
-<div title="Key Principle">
 <div class="callout callout-tip callout-titled callout-style-default">
 <div class="callout-body">
 <div class="callout-title">
@@ -1043,7 +1207,6 @@ Dr.&nbsp;Dor Atias, MD-MPH
 </div>
 <div class="callout-content">
 <p>The <strong>choice of search space</strong> should align with your <strong>optimization strategy</strong>.&nbsp;Different methods explore parameter combinations in distinct ways.</p>
-</div>
 </div>
 </div>
 </div>
@@ -1076,7 +1239,6 @@ Dr.&nbsp;Dor Atias, MD-MPH
 </div><div class="column" style="width:50%;">
 <p><img data-src="images/cv_test_train.png"></p>
 </div></div>
-<div title="Key Principle">
 <div class="callout callout-tip callout-titled callout-style-default">
 <div class="callout-body">
 <div class="callout-title">
@@ -1091,7 +1253,6 @@ It averages performance across multiple validation folds, ensuring stable hyperp
 </div>
 </div>
 </div>
-</div>
 </section>
 <section id="hyperparameters-how-to-tune-them-2" class="slide level2">
 <h2>Hyperparameters: How to Tune Them?</h2>
@@ -1101,7 +1262,7 @@ It averages performance across multiple validation folds, ensuring stable hyperp
 <p>Choose based on your epidemiological context:</p>
 <ul>
 <li><p><strong>Classification tasks</strong>: AUC-ROC, accuracy, F1-score</p></li>
-<li><p><strong>Rare diseases</strong>: Use Precision-Recall AUC instead of ROC-AUC</p></li>
+<li><p><strong>Rare diseases</strong>: Consider Precision-Recall AUC alongside ROC-AUC</p></li>
 <li><p><strong>Risk prediction</strong>: Consider calibration alongside discrimination</p></li>
 <li><p><strong>Screening tools</strong>: Prioritize sensitivity (catch all cases)</p></li>
 </ul>
@@ -1116,6 +1277,24 @@ It averages performance across multiple validation folds, ensuring stable hyperp
 </div>
 </div>
 </div></div>
+<aside class="notes">
+<div dir="rtl">
+<ul>
+<li><strong>עבודה עם LLM:</strong> אפשר להתייעץ על בחירת מדד, אבל צריך לציין את שכיחות התוצא ואת המטרה הקלינית.</li>
+<li><strong>טעות נפוצה:</strong> המלצה על accuracy בתוצא נדיר. כאן מודל שמנבא “לא” לכולם מגיע לדיוק של כ-93% בלי לזהות אף אדם שהגיע לגיל 95.</li>
+</ul>
+</div>
+<style type="text/css">
+        span.MJX_Assistive_MathML {
+          position:absolute!important;
+          clip: rect(1px, 1px, 1px, 1px);
+          padding: 1px 0 0 0!important;
+          border: 0!important;
+          height: 1px!important;
+          width: 1px!important;
+          overflow: hidden!important;
+          display:block!important;
+      }</style></aside>
 </section>
 <section id="quick-recap-core-concepts" class="slide level2">
 <h2>Quick recap — Core concepts</h2>
@@ -1146,6 +1325,31 @@ It averages performance across multiple validation folds, ensuring stable hyperp
 </div>
 </div>
 </div>
+</section>
+<section id="machine-learning-models" class="slide level2 center">
+<h2>4. Machine Learning Models</h2>
+<p><span style="display: inline-block; width: 19%; min-height: 4em; padding: 0.6em; border-radius: 10px; box-sizing: border-box; vertical-align: top; text-align: center; background-color: #f8f9fa; opacity: 0.6;">1. How Models Learn</span> <span style="display: inline-block; width: 19%; min-height: 4em; padding: 0.6em; border-radius: 10px; box-sizing: border-box; vertical-align: top; text-align: center; background-color: #f8f9fa; opacity: 0.6;">2. How Models Generalize</span> <span style="display: inline-block; width: 19%; min-height: 4em; padding: 0.6em; border-radius: 10px; box-sizing: border-box; vertical-align: top; text-align: center; background-color: #f8f9fa; opacity: 0.6;">3. How Models Are Developed</span> <span style="display: inline-block; width: 19%; min-height: 4em; padding: 0.6em; border-radius: 10px; box-sizing: border-box; vertical-align: top; text-align: center; background-color: #e8f5e8; font-weight: 600;">4. Machine Learning Models</span> <span style="display: inline-block; width: 19%; min-height: 4em; padding: 0.6em; border-radius: 10px; box-sizing: border-box; vertical-align: top; text-align: center; background-color: #f8f9fa; opacity: 0.6;">5. How Models Are Evaluated</span></p>
+<div style="text-align: center; margin-top: 1.5em; font-size: 1.4em;">
+<p><em>What changes when we allow models to learn more complex relationships?</em></p>
+</div>
+<aside class="notes">
+<div dir="rtl">
+<ul>
+<li><strong>מעבר:</strong> עד כה הנחנו קשר לינארי בסקאלת ה-logit, ואינטראקציות רק אם הגדרנו אותן מראש. מה קורה כשהמודל מגלה אותן בעצמו?</li>
+<li><strong>לחשוב תוך כדי:</strong> מה מרוויחים מהגמישות, ומה משלמים עליה?</li>
+</ul>
+</div>
+<style type="text/css">
+        span.MJX_Assistive_MathML {
+          position:absolute!important;
+          clip: rect(1px, 1px, 1px, 1px);
+          padding: 1px 0 0 0!important;
+          border: 0!important;
+          height: 1px!important;
+          width: 1px!important;
+          overflow: hidden!important;
+          display:block!important;
+      }</style></aside>
 </section>
 <section id="decision-trees" class="slide level2">
 <h2>Decision Trees</h2>
@@ -1178,10 +1382,10 @@ It averages performance across multiple validation folds, ensuring stable hyperp
 </div>
 </div></div>
 </section>
-<section id="descision-trees---under-the-hood" class="slide level2">
-<h2>Descision Trees - under the hood</h2>
+<section id="decision-trees---under-the-hood" class="slide level2">
+<h2>Decision Trees - under the hood</h2>
 <h3 id="mathematical-foundation-2">Mathematical Foundation</h3>
-<p>Decision trees split data using decision criteria, similar to clinical flowcharts, to create homogeneous (pure) groups with each split. Common metrics include Gini impurity, enthropy and information gain.</p>
+<p>Decision trees split data using decision criteria, similar to clinical flowcharts, to create homogeneous (pure) groups with each split. Common metrics include Gini impurity, entropy and information gain.</p>
 <p><span class="math display">\[\text{Total Gini} = \sum_{j=1}^{L} \frac{N_j}{N} \times \left(1 - \sum_{i=1}^{c} p_{ij}^2\right)\]</span></p>
 <p>Where:</p>
 <p><span class="math inline">\(L\)</span> = number of leaf nodes in the tree; <span class="math inline">\(N_j\)</span> = number of samples in leaf node <span class="math inline">\(j\)</span>; <span class="math inline">\(N\)</span> = total number of samples in the dataset; <span class="math inline">\(1 - \sum_{i=1}^{c} p_{ij}^2\)</span> = Gini impurity of leaf node <span class="math inline">\(j\)</span>; <span class="math inline">\(c =\)</span> the number of classes; <span class="math inline">\(p_{ij}\)</span> = proportion of class <span class="math inline">\(i\)</span> in leaf node <span class="math inline">\(j\)</span></p>
@@ -1219,7 +1423,7 @@ It averages performance across multiple validation folds, ensuring stable hyperp
 </section>
 <section id="random-forest-wisdom-of-the-crowd" class="slide level2 center">
 <h2>Random Forest: Wisdom of the Crowd</h2>
-<p>Random Forest is an ensemble of decision trees (<strong>forest</strong>) that combines many trees trained on bootstrap samples, using the <strong>random</strong> feature selection at each split (which de‑correlates trees).</p>
+<p>Random Forest is an ensemble of decision trees (<strong>forest</strong>) that combines many trees trained on bootstrap samples, using <strong>random</strong> feature selection at each split (which de‑correlates trees).</p>
 <div class="columns">
 <div class="column" style="width:50%;">
 <h3 id="key-characteristics-4">Key Characteristics</h3>
@@ -1229,7 +1433,7 @@ It averages performance across multiple validation folds, ensuring stable hyperp
 <li><p>Train decision tree on each sample</p></li>
 <li><p>Average predictions across all trees</p></li>
 </ul>
-<p><strong>Feature Randomness:</strong> At each bootstrap, consider only <span class="math inline">\(\sqrt{p}\)</span> randomly selected features (where <span class="math inline">\(p\)</span> = total features)</p>
+<p><strong>Feature Randomness:</strong> At each split, consider only <span class="math inline">\(\sqrt{p}\)</span> randomly selected features (where <span class="math inline">\(p\)</span> = total features)</p>
 <p><strong>Aggregate predictions</strong></p>
 <ul>
 <li><p>Classification: majority vote, or average predicted probabilities across trees</p></li>
@@ -1255,7 +1459,7 @@ It averages performance across multiple validation folds, ensuring stable hyperp
 <p><strong>Warning</strong></p>
 </div>
 <div class="callout-content">
-<p>Random forests often have good AUC because they rank risk well, but their probabilities can be miscalibrated: trees optimizes class separation rather than probability accuracy. More on that later!</p>
+<p>Random forests often have good AUC because they rank risk well, but their probabilities can be miscalibrated: trees optimize class separation rather than probability accuracy. More on that later!</p>
 </div>
 </div>
 </div>
@@ -1315,7 +1519,7 @@ It averages performance across multiple validation folds, ensuring stable hyperp
 <p><strong>Learning Rate (η):</strong></p>
 <ul>
 <li><p>Takes “small steps in the right direction”</p></li>
-<li><p>empirical evidence shows many small steps outperform few large steps.</p></li>
+<li><p>Empirical evidence shows many small steps outperform few large steps.</p></li>
 </ul>
 </div>
 </div>
@@ -1349,8 +1553,8 @@ It averages performance across multiple validation folds, ensuring stable hyperp
 </ul>
 </div></div>
 </section>
-<section id="common-xgboost-hyperparameter" class="slide level2">
-<h2>Common XGBoost Hyperparameter</h2>
+<section id="common-xgboost-hyperparameters" class="slide level2">
+<h2>Common XGBoost Hyperparameters</h2>
 
 <img data-src="ml_for_epidemiology_files/figure-revealjs/unnamed-chunk-15-1.png" class="r-stretch"></section>
 <section id="neural-networks-the-foundation-of-modern-ai" class="slide level2">
@@ -1435,135 +1639,6 @@ It averages performance across multiple validation folds, ensuring stable hyperp
 </div>
 </div>
 </section>
-<section id="performance-metrics-choosing-the-right-measure" class="slide level2">
-<h2>Performance Metrics: Choosing the Right Measure</h2>
-<h3 id="understanding-your-epidemiological-context">Understanding Your Epidemiological Context</h3>
-<p>The choice of performance metric should align with your <strong>clinical goals</strong> and the <strong>characteristics of your outcome</strong>.</p>
-<h3 id="types-of-metrics">Types of Metrics</h3>
-<ul>
-<li><strong>Discrimination</strong>: Can the model rank patients by risk?</li>
-<li><strong>Classification</strong>: At a specific threshold, how well do we classify patients?</li>
-<li><strong>Calibration</strong>: Are the predicted probabilities accurate?</li>
-</ul>
-</section>
-<section id="discrimination-metrics-can-the-model-rank-patients-by-risk" class="slide level2">
-<h2>Discrimination Metrics: “Can the model rank patients by risk?”</h2>
-<div class="columns">
-<div class="column" style="width:50%;">
-<h3 id="roc-auc-area-under-receiver-operating-characteristic-curve"><strong>ROC-AUC (Area Under Receiver Operating Characteristic Curve)</strong></h3>
-<ul>
-<li><strong>Range</strong>: 0.5 (random guessing) to 1.0 (perfect discrimination)</li>
-<li><strong>Interpretation</strong>: Probability that model ranks a random case higher than a random control</li>
-<li><strong>Good for</strong>: Balanced outcomes, general screening tools</li>
-<li><strong>Clinical use</strong>: Risk stratification, identifying high-risk patients</li>
-<li><strong>Ranges</strong>: &lt;0.6 poor, 0.6-0.7 fair, 0.7-0.8 good, 0.8-0.9 very good, &gt;0.9 excellent</li>
-</ul>
-</div><div class="column" style="width:50%;">
-<div class="cell">
-<div class="cell-output-display">
-<div>
-<figure>
-<p><img data-src="ml_for_epidemiology_files/figure-revealjs/unnamed-chunk-17-1.png"></p>
-</figure>
-</div>
-</div>
-</div>
-</div></div>
-</section>
-<section id="discrimination-metrics-can-the-model-rank-patients-by-risk-1" class="slide level2">
-<h2>Discrimination Metrics: “Can the model rank patients by risk?”</h2>
-<div class="columns">
-<div class="column" style="width:50%;">
-<h3 id="precision-recall-auc"><strong>Precision-Recall AUC</strong></h3>
-<ul>
-<li><strong>Better than ROC-AUC</strong> when outcome is rare (&lt; 10% prevalence)</li>
-<li><strong>Precision</strong>: Of those flagged as high-risk, how many truly are? (PPV)</li>
-<li><strong>Recall</strong>: Of all true cases, how many did we catch? (Sensitivity)</li>
-<li><strong>Clinical use</strong>: Rare disease screening, adverse event prediction</li>
-<li><strong>Ranges</strong>: Higher is better; Cutoffs depend on outcome prevalence</li>
-</ul>
-</div><div class="column" style="width:50%;">
-<div class="cell">
-<div class="cell-output-display">
-<div>
-<figure>
-<p><img data-src="ml_for_epidemiology_files/figure-revealjs/unnamed-chunk-18-1.png"></p>
-</figure>
-</div>
-</div>
-</div>
-</div></div>
-</section>
-<section id="classification-metrics-at-a-specific-threshold-how-well-do-we-classify" class="slide level2">
-<h2>Classification Metrics: “At a specific threshold, how well do we classify?”</h2>
-<div class="columns">
-<div class="column" style="width:50%;">
-<h3 id="sensitivity-recall-true-positive-rate">1. <strong>Sensitivity (Recall, True Positive Rate)</strong></h3>
-<ul>
-<li><strong>Formula</strong>: TP / (TP + FN)</li>
-<li><strong>Clinical question</strong>: “Of all people with the disease, how many did we correctly identify?”</li>
-<li><strong>Priority when</strong>: Missing cases is very costly (cancer screening, infectious disease outbreaks)</li>
-</ul>
-<h3 id="specificity-true-negative-rate">2. <strong>Specificity (True Negative Rate)</strong></h3>
-<ul>
-<li><strong>Formula</strong>: TN / (TN + FP)</li>
-<li><strong>Clinical question</strong>: “Of all healthy people, how many did we correctly identify as healthy?”</li>
-<li><strong>Priority when</strong>: False alarms are costly (invasive procedures, patient anxiety)</li>
-</ul>
-</div><div class="column" style="width:50%;">
-<h3 id="positive-predictive-value-precision">3. <strong>Positive Predictive Value (Precision)</strong></h3>
-<ul>
-<li><strong>Formula</strong>: TP / (TP + FP)</li>
-<li><strong>Clinical question</strong>: “Of those we flagged as positive, how many actually have the disease?”</li>
-<li><strong>Affected by</strong>: Disease prevalence in population</li>
-<li><strong>Clinical use</strong>: Informing patients about test results</li>
-</ul>
-<h3 id="accuracy">4. <strong>Accuracy</strong></h3>
-<ul>
-<li><strong>Formula</strong>: (TP + TN) / (TP + TN + FP + FN)</li>
-<li><strong>Clinical question</strong>: “Overall, how many did we classify correctly?”</li>
-<li><strong>Limitation</strong>: Can be misleading with imbalanced outcomes</li>
-<li><strong>Use with caution</strong>: Prefer sensitivity, specificity, PPV in clinical contexts</li>
-</ul>
-</div></div>
-</section>
-<section id="calibration-metrics-are-the-predicted-probabilities-accurate" class="slide level2">
-<h2>Calibration Metrics: “Are the predicted probabilities accurate?”</h2>
-<h3 id="why-calibration-matters">Why Calibration Matters</h3>
-<p>If your model predicts 20% risk, do 20% of those patients actually develop the outcome? This matters for:</p>
-<ul>
-<li><p><strong>Shared decision-making</strong> with patients</p></li>
-<li><p><strong>Treatment thresholds</strong> based on risk levels</p></li>
-<li><p><strong>Resource allocation</strong> based on predicted burden</p></li>
-</ul>
-<h3 id="brier-score"><strong>Brier Score</strong></h3>
-<ul>
-<li><strong>Formula</strong>: Mean squared difference between predicted probabilities and actual outcomes</li>
-<li><strong>Range</strong>: 0 (perfect) to 1 (worst)</li>
-<li><strong>Interpretation</strong>: Overall prediction accuracy including confidence levels</li>
-</ul>
-</section>
-<section id="calibration-metrics-are-the-predicted-probabilities-accurate-1" class="slide level2">
-<h2>Calibration Metrics: “Are the predicted probabilities accurate?”</h2>
-
-<img data-src="ml_for_epidemiology_files/figure-revealjs/unnamed-chunk-19-1.png" class="r-stretch"><div class="callout callout-tip callout-titled callout-style-default">
-<div class="callout-body">
-<div class="callout-title">
-<div class="callout-icon-container">
-<i class="callout-icon"></i>
-</div>
-<p><strong><strong>Calibration Intercept and Slope</strong></strong></p>
-</div>
-<div class="callout-content">
-<ul>
-<li><strong>Perfect calibration</strong>: Intercept = 0, Slope = 1</li>
-<li><strong>Slope &gt; 1</strong>: Under estimation of risk</li>
-<li><strong>Slope &lt; 1</strong>: Over estimation of risk</li>
-</ul>
-</div>
-</div>
-</div>
-</section>
 <section id="model-comparison-summary" class="slide level2">
 <h2>Model Comparison Summary</h2>
 <div id="tbl-compare" class="tbl-cap quarto-float quarto-figure quarto-figure-center">
@@ -1636,6 +1711,740 @@ Table&nbsp;1
 </div>
 </figure>
 </div>
+</section>
+<section id="how-models-are-evaluated" class="slide level2 center">
+<h2>5. How Models Are Evaluated</h2>
+<p><span style="display: inline-block; width: 19%; min-height: 4em; padding: 0.6em; border-radius: 10px; box-sizing: border-box; vertical-align: top; text-align: center; background-color: #f8f9fa; opacity: 0.6;">1. How Models Learn</span> <span style="display: inline-block; width: 19%; min-height: 4em; padding: 0.6em; border-radius: 10px; box-sizing: border-box; vertical-align: top; text-align: center; background-color: #f8f9fa; opacity: 0.6;">2. How Models Generalize</span> <span style="display: inline-block; width: 19%; min-height: 4em; padding: 0.6em; border-radius: 10px; box-sizing: border-box; vertical-align: top; text-align: center; background-color: #f8f9fa; opacity: 0.6;">3. How Models Are Developed</span> <span style="display: inline-block; width: 19%; min-height: 4em; padding: 0.6em; border-radius: 10px; box-sizing: border-box; vertical-align: top; text-align: center; background-color: #f8f9fa; opacity: 0.6;">4. Machine Learning Models</span> <span style="display: inline-block; width: 19%; min-height: 4em; padding: 0.6em; border-radius: 10px; box-sizing: border-box; vertical-align: top; text-align: center; background-color: #e8f5e8; font-weight: 600;">5. How Models Are Evaluated</span></p>
+<div style="text-align: center; margin-top: 1.5em; font-size: 1.4em;">
+<p><em>What does it actually mean for a prediction model to perform well?</em></p>
+</div>
+<aside class="notes">
+<div dir="rtl">
+<ul>
+<li><strong>מעבר:</strong> יש לנו כמה מודלים. איך יודעים אם מודל טוב, וטוב לצורך מה?</li>
+<li><strong>זמן מתוכנן לתת-פרק:</strong> 25–30 דקות, כולל דיון.</li>
+</ul>
+</div>
+<style type="text/css">
+        span.MJX_Assistive_MathML {
+          position:absolute!important;
+          clip: rect(1px, 1px, 1px, 1px);
+          padding: 1px 0 0 0!important;
+          border: 0!important;
+          height: 1px!important;
+          width: 1px!important;
+          overflow: hidden!important;
+          display:block!important;
+      }</style></aside>
+</section>
+<section id="performance-metrics-which-model-would-you-choose" class="slide level2">
+<h2>Performance Metrics: Which Model Would You Choose?</h2>
+<div class="columns">
+<div class="column" style="width:50%;">
+<h3 id="two-models-one-test-set">Two models, one test set</h3>
+<table class="caption-top">
+<thead>
+<tr class="header">
+<th style="text-align: left;" data-quarto-table-cell-role="th">Metric</th>
+<th style="text-align: right;" data-quarto-table-cell-role="th">LASSO</th>
+<th style="text-align: right;" data-quarto-table-cell-role="th">XGBoost</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td style="text-align: left;">ROC-AUC</td>
+<td style="text-align: right;">0.633</td>
+<td style="text-align: right;">0.712</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">PR-AUC</td>
+<td style="text-align: right;">0.098</td>
+<td style="text-align: right;">0.172</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">Accuracy (threshold 0.5)</td>
+<td style="text-align: right;">0.933</td>
+<td style="text-align: right;">0.933</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">Brier score</td>
+<td style="text-align: right;">0.062</td>
+<td style="text-align: right;">0.061</td>
+</tr>
+</tbody>
+</table>
+<p><strong>Which model would you choose?</strong></p>
+</div><div class="column" style="width:50%;">
+<h3 id="four-questions-to-ask-any-prediction-model">Four questions to ask any prediction model</h3>
+<ul>
+<li class="fragment"><strong>Discrimination</strong>: Can the model correctly rank individuals?</li>
+<li class="fragment"><strong>Classification</strong>: What happens when we choose a decision threshold?</li>
+<li class="fragment"><strong>Calibration</strong>: Can we trust the predicted probabilities?</li>
+<li class="fragment"><strong>Overall performance</strong>: How close are the predicted probabilities to the observed outcomes?</li>
+</ul>
+</div></div>
+<aside class="notes">
+<div dir="rtl">
+<ul>
+<li><strong>פתיחה (כ-3 דקות):</strong> להציג רק את הטבלה ולשאול: “באיזה מודל הייתם בוחרים, ולמה?” לערוך הצבעה ולרשום את התוצאה על הלוח. נחזור אליה בסוף הפרק.</li>
+<li><strong>תשובות צפויות:</strong> רוב הכיתה תבחר ב-XGBoost בגלל ה-ROC-AUC. לשאול: “בחרתם לצורך מה?”</li>
+<li><strong>לשים לב:</strong> ה-accuracy זהה בשני המודלים. להשאיר את זה כחידה, נפתור אותה בשקף הסיווג.</li>
+<li><strong>מעבר:</strong> ארבע השאלות הן השלד של הפרק. נתחיל מהדירוג.</li>
+</ul>
+</div>
+<style type="text/css">
+        span.MJX_Assistive_MathML {
+          position:absolute!important;
+          clip: rect(1px, 1px, 1px, 1px);
+          padding: 1px 0 0 0!important;
+          border: 0!important;
+          height: 1px!important;
+          width: 1px!important;
+          overflow: hidden!important;
+          display:block!important;
+      }</style></aside>
+</section>
+<section id="discrimination-can-the-model-correctly-rank-individuals" class="slide level2">
+<h2>Discrimination: “Can the model correctly rank individuals?”</h2>
+<div class="columns">
+<div class="column" style="width:50%;">
+<h3 id="roc-auc"><strong>ROC-AUC</strong></h3>
+<p>Pick two people at random: one who <strong>survived to age 95 or older</strong>, and one who <strong>did not</strong>.</p>
+<p><em>What is the probability that the model gives the survivor a higher predicted probability?</em></p>
+<div class="fragment">
+<ul>
+<li><strong>LASSO</strong>: about 63 of 100 such pairs</li>
+<li><strong>XGBoost</strong>: about 71 of 100 such pairs</li>
+<li>Coin toss: 50 of 100 (ties count as half)</li>
+</ul>
+</div>
+<div class="fragment">
+<p><strong>ROC-AUC measures ranking only.</strong> It does not tell us whether the probabilities are accurate or clinically useful.</p>
+</div>
+</div><div class="column" style="width:50%;">
+<div class="cell">
+<div class="cell-output-display">
+<div>
+<figure>
+<p><img data-src="ml_for_epidemiology_files/figure-revealjs/unnamed-chunk-17-1.png"></p>
+</figure>
+</div>
+</div>
+</div>
+</div></div>
+<aside class="notes">
+<div dir="rtl">
+<ul>
+<li><strong>שאלה לכיתה:</strong> לתת לסטודנטים לנחש את המספר לפני שחושפים אותו.</li>
+<li><strong>פרשנות:</strong> ה-AUC הוא שיעור הזוגות (שרד / לא שרד) שבהם המודל דירג נכון. תיקו נספר כחצי.</li>
+<li><strong>אין סף אוניברסלי ל-AUC “טוב”:</strong> הערך תלוי בבעיה, באוכלוסייה ובחלופות הקיימות.</li>
+<li><strong>טעות אפשרית של LLM:</strong> חישוב המדד עבור רמת התוצא הלא נכונה. כאן האירוע הוא הרמה השנייה של ה-factor, ולכן נדרש <code>event_level = "second"</code>. AUC נמוך מ-0.5 הוא סימן אזהרה.</li>
+<li><strong>מעבר:</strong> דירוג לא מספיק כשצריך להחליט. מה קורה כשבוחרים סף?</li>
+</ul>
+</div>
+<style type="text/css">
+        span.MJX_Assistive_MathML {
+          position:absolute!important;
+          clip: rect(1px, 1px, 1px, 1px);
+          padding: 1px 0 0 0!important;
+          border: 0!important;
+          height: 1px!important;
+          width: 1px!important;
+          overflow: hidden!important;
+          display:block!important;
+      }</style></aside>
+</section>
+<section id="classification-what-happens-when-we-choose-a-decision-threshold" class="slide level2">
+<h2>Classification: “What happens when we choose a decision threshold?”</h2>
+<div class="columns">
+<div class="column" style="width:50%;">
+<p><em>“About 7% of our population survives to age 95. I developed a model with <strong>93% accuracy</strong>. Is this a good model?”</em></p>
+<div class="fragment">
+<h3 id="meet-the-model-nobody-will-reach-95">Meet the model: “Nobody will reach 95”</h3>
+<table class="caption-top">
+<colgroup>
+<col style="width: 63%">
+<col style="width: 36%">
+</colgroup>
+<thead>
+<tr class="header">
+<th style="text-align: left;">Metric</th>
+<th style="text-align: right;">Value</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td style="text-align: left;">Accuracy</td>
+<td style="text-align: right;">93%</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">Sensitivity</td>
+<td style="text-align: right;">0%</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">Specificity</td>
+<td style="text-align: right;">100%</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">ROC-AUC</td>
+<td style="text-align: right;">0.5</td>
+</tr>
+</tbody>
+</table>
+</div>
+</div><div class="column" style="width:50%;">
+<div class="fragment">
+<h3 id="our-xgboost-at-different-thresholds">Our XGBoost at different thresholds</h3>
+<table class="caption-top">
+<thead>
+<tr class="header">
+<th style="text-align: left;" data-quarto-table-cell-role="th">Threshold</th>
+<th style="text-align: right;" data-quarto-table-cell-role="th">Flagged</th>
+<th style="text-align: left;" data-quarto-table-cell-role="th">Sensitivity</th>
+<th style="text-align: left;" data-quarto-table-cell-role="th">Specificity</th>
+<th style="text-align: left;" data-quarto-table-cell-role="th">PPV</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td style="text-align: left;">50%</td>
+<td style="text-align: right;">0</td>
+<td style="text-align: left;">0%</td>
+<td style="text-align: left;">100%</td>
+<td style="text-align: left;">–</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">10%</td>
+<td style="text-align: right;">185</td>
+<td style="text-align: left;">24%</td>
+<td style="text-align: left;">94%</td>
+<td style="text-align: left;">22%</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">7%</td>
+<td style="text-align: right;">1072</td>
+<td style="text-align: left;">70%</td>
+<td style="text-align: left;">59%</td>
+<td style="text-align: left;">11%</td>
+</tr>
+</tbody>
+</table>
+<ul>
+<li>At 0.5, LASSO flags 0 people and XGBoost flags 0</li>
+<li><strong>0.5 is not inherently optimal</strong>: the threshold should reflect the cost of each type of error</li>
+</ul>
+</div>
+</div></div>
+<aside class="notes">
+<div dir="rtl">
+<ul>
+<li><strong>שאלה לכיתה:</strong> לתת לסטודנטים להתווכח על “93% דיוק” לפני החשיפה.</li>
+<li><strong>התשובה:</strong> מודל שמנבא “לא” לכולם נותן לכולם אותו ציון, ולכן אין לו שום יכולת דירוג, ובכל זאת הוא מגיע לכ-93% דיוק.</li>
+<li><strong>פתרון החידה מהשקף הראשון:</strong> בסף 0.5 שני המודלים שלנו מתנהגים בדיוק כך. לכן ה-accuracy שלהם זהה, אף שיכולת הדירוג שלהם שונה.</li>
+<li><strong>הטבלה:</strong> הורדת הסף מעלה רגישות ומורידה סגוליות. הספים כאן נבחרו להמחשה בלבד. בפועל בוחרים סף לפי מחיר הטעויות, ולא לפי סט המבחן.</li>
+<li><strong>טעויות אפשריות של LLM:</strong> בחירת accuracy כמדד ראשי בתוצא נדיר, או חישוב AUC מהסיווג (כן/לא) במקום מההסתברות.</li>
+<li><strong>מעבר:</strong> שימו לב כמה ה-PPV נמוך. למה?</li>
+</ul>
+</div>
+<style type="text/css">
+        span.MJX_Assistive_MathML {
+          position:absolute!important;
+          clip: rect(1px, 1px, 1px, 1px);
+          padding: 1px 0 0 0!important;
+          border: 0!important;
+          height: 1px!important;
+          width: 1px!important;
+          overflow: hidden!important;
+          display:block!important;
+      }</style></aside>
+</section>
+<section id="precision-depends-on-prevalence" class="slide level2">
+<h2>Precision Depends on Prevalence</h2>
+<div class="columns">
+<div class="column" style="width:50%;">
+<p>You already know these metrics:</p>
+<ul>
+<li><strong>Precision</strong> = Positive Predictive Value</li>
+<li><strong>Recall</strong> = Sensitivity</li>
+</ul>
+<p>Assume sensitivity and specificity are <strong>both 80%</strong>.</p>
+<p><em>What happens to the PPV as prevalence decreases?</em></p>
+<div class="fragment" data-fragment-index="5">
+<p><strong>Same sensitivity, same specificity.</strong> When the outcome is rare, false positives outnumber true positives.</p>
+</div>
+</div><div class="column" style="width:50%;">
+<table class="caption-top">
+<thead>
+<tr class="header">
+<th style="text-align: left;" data-quarto-table-cell-role="th">Prevalence</th>
+<th style="text-align: left;" data-quarto-table-cell-role="th">PPV</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td style="text-align: left;">50%</td>
+<td style="text-align: left;"><span class="fragment" data-fragment-index="1">80.0%</span></td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">10%</td>
+<td style="text-align: left;"><span class="fragment" data-fragment-index="2">30.8%</span></td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">7%</td>
+<td style="text-align: left;"><span class="fragment" data-fragment-index="3">23.1%</span></td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">1%</td>
+<td style="text-align: left;"><span class="fragment" data-fragment-index="4">3.9%</span></td>
+</tr>
+</tbody>
+</table>
+</div></div>
+<aside class="notes">
+<div dir="rtl">
+<ul>
+<li><strong>הפעלה:</strong> לבקש ניחוש לכל שורה לפני החשיפה. כל לחיצה חושפת ערך אחד, והמסקנה מופיעה אחרונה.</li>
+<li><strong>חישוב לדוגמה (שכיחות 7%, 1,000 אנשים):</strong> 70 יגיעו לגיל 95, ומתוכם 56 יזוהו. מתוך 930 האחרים, 186 יסומנו בטעות. PPV = 56/242, כ-23%.</li>
+<li><strong>מעבר:</strong> עקומת Precision–Recall מציגה את ה-PPV מול הרגישות בכל ספי ההחלטה.</li>
+</ul>
+</div>
+<style type="text/css">
+        span.MJX_Assistive_MathML {
+          position:absolute!important;
+          clip: rect(1px, 1px, 1px, 1px);
+          padding: 1px 0 0 0!important;
+          border: 0!important;
+          height: 1px!important;
+          width: 1px!important;
+          overflow: hidden!important;
+          display:block!important;
+      }</style></aside>
+</section>
+<section id="discrimination-precisionrecall-auc" class="slide level2">
+<h2>Discrimination: Precision–Recall AUC</h2>
+<div class="columns">
+<div class="column" style="width:50%;">
+<h3 id="pr-auc"><strong>PR-AUC</strong></h3>
+<p><em>Among the people we flag, how many truly survive, and how many survivors do we catch?</em></p>
+<ul>
+<li><strong>Dashed line</strong>: event prevalence in the test set (6.7%), the precision expected from random ranking</li>
+<li><strong>LASSO</strong>: 0.098, about 1.5 times the prevalence</li>
+<li><strong>XGBoost</strong>: 0.172, about 2.6 times the prevalence</li>
+<li><strong>Complements ROC-AUC</strong> when the outcome is uncommon</li>
+<li>Always interpret it <strong>relative to the prevalence</strong></li>
+</ul>
+</div><div class="column" style="width:50%;">
+<div class="cell">
+<div class="cell-output-display">
+<div>
+<figure>
+<p><img data-src="ml_for_epidemiology_files/figure-revealjs/unnamed-chunk-18-1.png"></p>
+</figure>
+</div>
+</div>
+</div>
+</div></div>
+<aside class="notes">
+<div dir="rtl">
+<ul>
+<li><strong>שאלה לכיתה:</strong> “PR-AUC של 0.17 נשמע גרוע. האם הוא באמת גרוע?” התשובה: צריך להשוות לשכיחות, לא ל-0.5.</li>
+<li><strong>אין סף שכיחות אוניברסלי</strong> שמתחתיו PR-AUC תמיד עדיף. שני המדדים עונים על שאלות שונות, וכדאי לדווח על שניהם. אי אפשר להשוות PR-AUC בין אוכלוסיות עם שכיחות שונה.</li>
+<li><strong>הערה טכנית:</strong> כאן השטח מחושב עם <code>pr_auc()</code> בשיטת הטרפז. Average precision הוא חישוב קרוב אך לא זהה (0.175 לעומת 0.172 ב-XGBoost), והוא משמש בהמשך בגרפי הכוונון.</li>
+<li><strong>מעבר:</strong> שני המדדים, ROC ו-PR, תלויים רק בדירוג. האם זה מספיק כדי לתת מספר למטופל?</li>
+</ul>
+</div>
+<style type="text/css">
+        span.MJX_Assistive_MathML {
+          position:absolute!important;
+          clip: rect(1px, 1px, 1px, 1px);
+          padding: 1px 0 0 0!important;
+          border: 0!important;
+          height: 1px!important;
+          width: 1px!important;
+          overflow: hidden!important;
+          display:block!important;
+      }</style></aside>
+</section>
+<section id="same-ranking-different-probabilities" class="slide level2">
+<h2>Same Ranking, Different Probabilities</h2>
+<div class="columns">
+<div class="column" style="width:45%;">
+<table class="caption-top">
+<thead>
+<tr class="header">
+<th style="text-align: center;" data-quarto-table-cell-role="th">Individual</th>
+<th style="text-align: center;" data-quarto-table-cell-role="th">Model A</th>
+<th style="text-align: center;" data-quarto-table-cell-role="th">Model B</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td style="text-align: center;">1</td>
+<td style="text-align: center;">10%</td>
+<td style="text-align: center;">1%</td>
+</tr>
+<tr class="even">
+<td style="text-align: center;">2</td>
+<td style="text-align: center;">20%</td>
+<td style="text-align: center;">4%</td>
+</tr>
+<tr class="odd">
+<td style="text-align: center;">3</td>
+<td style="text-align: center;">30%</td>
+<td style="text-align: center;">9%</td>
+</tr>
+<tr class="even">
+<td style="text-align: center;">4</td>
+<td style="text-align: center;">50%</td>
+<td style="text-align: center;">25%</td>
+</tr>
+<tr class="odd">
+<td style="text-align: center;">5</td>
+<td style="text-align: center;">80%</td>
+<td style="text-align: center;">64%</td>
+</tr>
+</tbody>
+</table>
+</div><div class="column" style="width:55%;">
+<ol type="1">
+<li>Which model has a higher <strong>ROC-AUC</strong>?</li>
+<li>Which model has a higher <strong>PR-AUC</strong>?</li>
+<li>Would you give <strong>the same information to a patient</strong> using these two models?</li>
+</ol>
+<div class="fragment">
+<p><strong>1–2: Neither.</strong> Model B squares the probabilities of Model A, so the ranking is identical, and so are the ROC and PR curves.</p>
+</div>
+<div class="fragment">
+<p><strong>3: No.</strong> Individual 4 would hear 50% from one model and 25% from the other.</p>
+</div>
+</div></div>
+<div class="fragment">
+<div class="callout callout-important callout-titled callout-style-default">
+<div class="callout-body">
+<div class="callout-title">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<p><strong>A model can rank individuals correctly while providing inaccurate probabilities</strong></p>
+</div>
+<div class="callout-content">
+
+</div>
+</div>
+</div>
+</div>
+<aside class="notes">
+<div dir="rtl">
+<ul>
+<li><strong>זה הרגע המרכזי בפרק (כ-5 דקות).</strong> לתת לסטודנטים לדון בזוגות לפני החשיפה.</li>
+<li><strong>למה הדירוג זהה:</strong> העלאה בריבוע היא פונקציה עולה ממש בין 0 ל-1, ולכן הסדר בין האנשים נשמר.</li>
+<li><strong>שאלת המשך:</strong> “איזה מודל מכויל?” אי אפשר לדעת מהטבלה, כי צריך לראות תוצאים. אם נניח שמודל A מכויל, אז מודל B מעריך בחסר. ייתכן גם ששניהם אינם מכוילים.</li>
+<li><strong>טעות אפשרית של LLM:</strong> להסיק ש-ROC-AUC גבוה מעיד על הסתברויות אמינות.</li>
+<li><strong>מעבר:</strong> אז איך בודקים אם אפשר לסמוך על ההסתברות עצמה?</li>
+</ul>
+</div>
+<style type="text/css">
+        span.MJX_Assistive_MathML {
+          position:absolute!important;
+          clip: rect(1px, 1px, 1px, 1px);
+          padding: 1px 0 0 0!important;
+          border: 0!important;
+          height: 1px!important;
+          width: 1px!important;
+          overflow: hidden!important;
+          display:block!important;
+      }</style></aside>
+</section>
+<section id="calibration-can-we-trust-the-predicted-probabilities" class="slide level2">
+<h2>Calibration: “Can we trust the predicted probabilities?”</h2>
+<p><em>If our model assigns <strong>1,000 individuals</strong> a predicted probability of <strong>20%</strong>, how many would we expect to experience the outcome?</em></p>
+<div class="fragment">
+<p><strong>About 200</strong>, if the model is well calibrated for that group.</p>
+</div>
+<div class="fragment">
+<h3 id="back-to-our-models-is-the-average-prediction-right">Back to our models: is the average prediction right?</h3>
+<table class="caption-top">
+<thead>
+<tr class="header">
+<th style="text-align: left;" data-quarto-table-cell-role="th">Model</th>
+<th style="text-align: center;" data-quarto-table-cell-role="th">Mean predicted probability</th>
+<th style="text-align: center;" data-quarto-table-cell-role="th">Observed event prevalence</th>
+<th style="text-align: center;" data-quarto-table-cell-role="th">Lowest to highest prediction</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td style="text-align: left;">LASSO</td>
+<td style="text-align: center;">7.3%</td>
+<td style="text-align: center;">6.7%</td>
+<td style="text-align: center;">1% to 20%</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">XGBoost</td>
+<td style="text-align: center;">7.0%</td>
+<td style="text-align: center;">6.7%</td>
+<td style="text-align: center;">4% to 22%</td>
+</tr>
+</tbody>
+</table>
+<p><em>Does either model systematically overpredict or underpredict survival?</em></p>
+</div>
+<div class="fragment">
+<p><strong>On average, both are close</strong>, with slight overprediction. But a correct average does not guarantee correct probabilities at every risk level.</p>
+</div>
+<aside class="notes">
+<div dir="rtl">
+<ul>
+<li><strong>תשובה צפויה:</strong> שני המודלים מנבאים בממוצע מעט יותר מהשכיחות שנצפתה. ההפרש קטן, ועם 169 אירועים בלבד בסט המבחן הוא יכול לנבוע ממקריות.</li>
+<li><strong>להפנות לעמודה האחרונה:</strong> מודל שנותן לכולם את השכיחות יהיה מדויק בממוצע ובכל זאת חסר תועלת. התחזיות של XGBoost מצומצמות לטווח צר יחסית.</li>
+<li><strong>לציין:</strong> אלה התחזיות המקוריות, לפני רה-קליברציה.</li>
+<li><strong>מעבר:</strong> כדי לבדוק את ההסתברויות לאורך כל הטווח צריך עקומת כיול.</li>
+</ul>
+</div>
+<style type="text/css">
+        span.MJX_Assistive_MathML {
+          position:absolute!important;
+          clip: rect(1px, 1px, 1px, 1px);
+          padding: 1px 0 0 0!important;
+          border: 0!important;
+          height: 1px!important;
+          width: 1px!important;
+          overflow: hidden!important;
+          display:block!important;
+      }</style></aside>
+</section>
+<section id="reading-the-calibration-curve" class="slide level2">
+<h2>Reading the Calibration Curve</h2>
+
+<img data-src="ml_for_epidemiology_files/figure-revealjs/unnamed-chunk-19-1.png" class="r-stretch"><div class="columns">
+<div class="column" style="width:45%;">
+<ul>
+<li><strong>On the diagonal</strong>: observed and predicted agree</li>
+<li><strong>Below the diagonal</strong>: overprediction</li>
+<li><strong>Above the diagonal</strong>: underprediction</li>
+</ul>
+<p><strong>Recalibration effect on the test-set slope:</strong></p>
+<ul>
+<li>LASSO: 1.11 → 0.93</li>
+<li>XGBoost: 2.46 → 1.22</li>
+</ul>
+</div><div class="column" style="width:55%;">
+<div class="callout callout-tip callout-titled callout-style-default">
+<div class="callout-body">
+<div class="callout-title">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<p><strong><strong>Calibration Intercept and Slope</strong></strong></p>
+</div>
+<div class="callout-content">
+<ul>
+<li><strong>Perfect calibration</strong>: Intercept = 0, Slope = 1</li>
+<li><strong>Intercept &gt; 0</strong>: Underestimation of risk; <strong>Intercept &lt; 0</strong>: Overestimation of risk</li>
+<li><strong>Slope &gt; 1</strong>: Predictions not extreme enough; <strong>Slope &lt; 1</strong>: Predictions too extreme</li>
+</ul>
+</div>
+</div>
+</div>
+<p>Recalibration that is strictly increasing <strong>keeps the ranking</strong> and can improve the probabilities.</p>
+</div></div>
+<aside class="notes">
+<div dir="rtl">
+<ul>
+<li><strong>סדר ההצגה:</strong> קודם לקרוא את העקומה מול האלכסון, ורק אחר כך לעבור ל-intercept ול-slope.</li>
+<li><strong>למה רה-קליברציה:</strong> השיפוע של XGBoost לפני התיקון היה 2.46, כלומר התחזיות דחוסות מדי סביב הממוצע. הרה-קליברציה פרסה אותן וקירבה את השיפוע ל-1. ב-LASSO השיפוע כבר היה קרוב ל-1, ולכן כמעט לא היה מה לתקן.</li>
+<li><strong>הדירוג לא השתנה:</strong> ה-ROC-AUC של XGBoost הוא 0.712 לפני ו-0.712 אחרי.</li>
+<li><strong>פרטים טכניים:</strong> ה-intercept הוא calibration-in-the-large, כלומר החותך ברגרסיה לוגיסטית של התוצא עם ה-logit של התחזית כ-offset. ה-slope הוא המקדם של ה-logit ברגרסיה לוגיסטית נפרדת.</li>
+<li><strong>זהירות בקריאה:</strong> בסיכונים הגבוהים יש מעט תצפיות ורווח הסמך רחב. הפאנל של סט האימון אופטימי, כי הרה-קליברציה נאמדה על אותן תחזיות.</li>
+<li><strong>טעות אפשרית של LLM:</strong> התאמת מודל הרה-קליברציה על סט המבחן. כאן היא נאמדה על תחזיות out-of-fold מסט האימון בלבד. כדאי לבדוק גם שהשיטה תואמת לשמה (Platt הוא מודל לוגיסטי, SCAM ורגרסיה איזוטונית הן שיטות אחרות).</li>
+<li><strong>מעבר:</strong> האם יש מספר אחד שמסכם גם דירוג וגם כיול?</li>
+</ul>
+</div>
+<style type="text/css">
+        span.MJX_Assistive_MathML {
+          position:absolute!important;
+          clip: rect(1px, 1px, 1px, 1px);
+          padding: 1px 0 0 0!important;
+          border: 0!important;
+          height: 1px!important;
+          width: 1px!important;
+          overflow: hidden!important;
+          display:block!important;
+      }</style></aside>
+</section>
+<section id="overall-performance-how-close-are-the-predictions-to-the-outcomes" class="slide level2">
+<h2>Overall Performance: “How close are the predictions to the outcomes?”</h2>
+<div class="columns">
+<div class="column" style="width:50%;">
+<h3 id="brier-score"><strong>Brier Score</strong></h3>
+<p><span class="math display">\[\text{Brier} = \frac{1}{m} \sum_{i=1}^{m} (\hat{y}^{(i)} - y^{(i)})^2\]</span></p>
+<ul>
+<li>Mean squared difference between the predicted probability and the outcome (0 or 1)</li>
+<li><strong>A loss function</strong>, like the log-loss we met earlier: <strong>lower is better</strong></li>
+<li>Reflects <strong>both</strong> discrimination and calibration</li>
+</ul>
+</div><div class="column" style="width:50%;">
+<h3 id="is-0.061-good-compared-to-what">Is 0.061 good? Compared to what?</h3>
+<div class="fragment">
+<table class="caption-top">
+<thead>
+<tr class="header">
+<th style="text-align: left;" data-quarto-table-cell-role="th">Model</th>
+<th style="text-align: center;" data-quarto-table-cell-role="th">Brier score</th>
+<th style="text-align: center;" data-quarto-table-cell-role="th">Lower than reference by</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td style="text-align: left;">Reference: 7.4% for everyone</td>
+<td style="text-align: center;">0.0627</td>
+<td style="text-align: center;">–</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">LASSO</td>
+<td style="text-align: center;">0.0619</td>
+<td style="text-align: center;">1.2%</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">XGBoost</td>
+<td style="text-align: center;">0.0609</td>
+<td style="text-align: center;">2.9%</td>
+</tr>
+</tbody>
+</table>
+<p>Both models beat the reference, but <strong>only slightly</strong>.</p>
+</div>
+</div></div>
+<aside class="notes">
+<div dir="rtl">
+<ul>
+<li><strong>שאלה לכיתה:</strong> “הציון הוא 0.06 ומושלם הוא 0. האם המודל כמעט מושלם?” לתת לענות לפני החשיפה.</li>
+<li><strong>התשובה:</strong> בתוצא נדיר כל מודל סביר יקבל ציון נמוך. גם מודל הייחוס, שנותן לכולם את השכיחות בסט האימון, מגיע ל-0.0627.</li>
+<li><strong>קישור לחלק הראשון:</strong> זהו הפסד ריבועי על הסתברויות. Log-loss הוא קרוב משפחה שלו, שמעניש יותר על טעות בביטחון גבוה.</li>
+<li><strong>לא מדד כיול טהור:</strong> שיפור ב-Brier יכול לנבוע מדירוג טוב יותר, מכיול טוב יותר או משניהם.</li>
+<li><strong>טעות אפשרית של LLM:</strong> לכתוב “Brier של 0.06 מעיד על ביצועים מצוינים” בלי להשוות למודל ייחוס.</li>
+<li><strong>מעבר:</strong> יש לנו עכשיו את כל המידע. נחזור לשאלה הראשונה.</li>
+</ul>
+</div>
+<style type="text/css">
+        span.MJX_Assistive_MathML {
+          position:absolute!important;
+          clip: rect(1px, 1px, 1px, 1px);
+          padding: 1px 0 0 0!important;
+          border: 0!important;
+          height: 1px!important;
+          width: 1px!important;
+          overflow: hidden!important;
+          display:block!important;
+      }</style></aside>
+</section>
+<section id="back-to-the-question-which-model-would-you-choose" class="slide level2">
+<h2>Back to the Question: Which Model Would You Choose?</h2>
+<table class="caption-top">
+<thead>
+<tr class="header">
+<th style="text-align: left;" data-quarto-table-cell-role="th">Metric</th>
+<th style="text-align: center;" data-quarto-table-cell-role="th">LASSO</th>
+<th style="text-align: center;" data-quarto-table-cell-role="th">LASSO (recalibrated)</th>
+<th style="text-align: center;" data-quarto-table-cell-role="th">XGBoost</th>
+<th style="text-align: center;" data-quarto-table-cell-role="th">XGBoost (recalibrated)</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td style="text-align: left;">ROC-AUC</td>
+<td style="text-align: center;">0.633</td>
+<td style="text-align: center;">0.633</td>
+<td style="text-align: center;">0.712</td>
+<td style="text-align: center;">0.712</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">PR-AUC</td>
+<td style="text-align: center;">0.098</td>
+<td style="text-align: center;">0.098</td>
+<td style="text-align: center;">0.172</td>
+<td style="text-align: center;">0.172</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">Mean predicted probability</td>
+<td style="text-align: center;">7.3%</td>
+<td style="text-align: center;">7.2%</td>
+<td style="text-align: center;">7.0%</td>
+<td style="text-align: center;">7.2%</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">Observed event prevalence</td>
+<td style="text-align: center;">6.7%</td>
+<td style="text-align: center;">6.7%</td>
+<td style="text-align: center;">6.7%</td>
+<td style="text-align: center;">6.7%</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">Calibration-in-the-large (ideal: 0)</td>
+<td style="text-align: center;">-0.09</td>
+<td style="text-align: center;">-0.08</td>
+<td style="text-align: center;">-0.04</td>
+<td style="text-align: center;">-0.08</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">Calibration slope (ideal: 1)</td>
+<td style="text-align: center;">1.11</td>
+<td style="text-align: center;">0.93</td>
+<td style="text-align: center;">2.46</td>
+<td style="text-align: center;">1.22</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">Brier score</td>
+<td style="text-align: center;">0.0619</td>
+<td style="text-align: center;">0.0621</td>
+<td style="text-align: center;">0.0609</td>
+<td style="text-align: center;">0.0598</td>
+</tr>
+</tbody>
+</table>
+<p><strong>What will the model be used for?</strong></p>
+<div class="columns">
+<div class="column fragment" style="width:33%;">
+<div style="background-color: #f8f9fa; padding: 0.6em; border-radius: 10px; min-height: 7.5em; box-sizing: border-box;">
+<p><strong>Ranking individuals</strong></p>
+<p>Compare ROC-AUC and PR-AUC</p>
+</div>
+</div><div class="column fragment" style="width:33%;">
+<div style="background-color: #e8f5e8; padding: 0.6em; border-radius: 10px; min-height: 7.5em; box-sizing: border-box;">
+<p><strong>Communicating probabilities</strong></p>
+<p>Check calibration and the Brier score</p>
+</div>
+</div><div class="column fragment" style="width:33%;">
+<div style="background-color: #f8f9fa; padding: 0.6em; border-radius: 10px; min-height: 7.5em; box-sizing: border-box;">
+<p><strong>Threshold-based decisions</strong></p>
+<p>Check sensitivity, specificity, and PPV at the relevant threshold</p>
+</div>
+</div></div>
+<div class="fragment">
+<p><strong>The preferred model depends on its intended use.</strong> Statistical performance alone does not establish clinical utility.</p>
+</div>
+<aside class="notes">
+<div dir="rtl">
+<ul>
+<li><strong>לחזור להצבעה מתחילת הפרק:</strong> “מי שינה את דעתו? למה?”</li>
+<li><strong>דירוג:</strong> ל-XGBoost יתרון ב-ROC-AUC וב-PR-AUC, והרה-קליברציה לא משנה אותם.</li>
+<li><strong>מתן הסתברות לאדם:</strong> XGBoost המקורי מדרג טוב יותר, אבל שיפוע הכיול שלו רחוק מ-1. אחרי רה-קליברציה הוא משתפר, אם כי לא מושלם. ל-LASSO שיפוע קרוב ל-1 כבר בהתחלה.</li>
+<li><strong>רה-קליברציה לא תמיד עוזרת:</strong> ב-LASSO ה-Brier על סט המבחן השתנה מ-0.0619 ל-0.0621, כלומר ללא שיפור.</li>
+<li><strong>החלטה לפי סף:</strong> הטבלה לא מספיקה. צריך לבחור סף לפי מחיר הטעויות, ולבדוק את הביצועים בו.</li>
+<li><strong>לסיכום:</strong> זהו סט מבחן יחיד מאותה עוקבה. לפני שימוש בפועל נדרשים תיקוף חיצוני והערכה של התועלת הקלינית.</li>
+</ul>
+</div>
+<style type="text/css">
+        span.MJX_Assistive_MathML {
+          position:absolute!important;
+          clip: rect(1px, 1px, 1px, 1px);
+          padding: 1px 0 0 0!important;
+          border: 0!important;
+          height: 1px!important;
+          width: 1px!important;
+          overflow: hidden!important;
+          display:block!important;
+      }</style></aside>
 </section></section>
 <section>
 <section id="ml-workflow-in-practice" class="title-slide slide level1 center">
@@ -1647,36 +2456,54 @@ Table&nbsp;1
 <p>First, we load the necessary packages and our synthetic dataset. Using the <code>tidymodels</code> framework helps keep our code clean and organized.</p>
 <div style="font-size:1.6em">
 <div class="cell">
-<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb1"><pre class="sourceCode numberSource r number-lines code-with-copy"><code class="sourceCode r"><span id="cb1-1"><a></a><span class="co"># Load Required Packages</span></span>
-<span id="cb1-2"><a></a><span class="fu">library</span>(tidyverse)</span>
-<span id="cb1-3"><a></a><span class="fu">library</span>(tidymodels)</span>
-<span id="cb1-4"><a></a><span class="fu">source</span>(<span class="st">"scripts/00 - funcs.R"</span>)</span>
-<span id="cb1-5"><a></a><span class="fu">tidymodels_prefer</span>()</span>
-<span id="cb1-6"><a></a></span>
-<span id="cb1-7"><a></a><span class="co"># Load synthetic data and prepare for modeling</span></span>
-<span id="cb1-8"><a></a><span class="fu">load</span>(<span class="st">"data/syn_data.RData"</span>)</span>
-<span id="cb1-9"><a></a>ml_df <span class="ot">&lt;-</span> syn <span class="sc">%&gt;%</span></span>
-<span id="cb1-10"><a></a>  <span class="fu">mutate</span>(<span class="at">id =</span> <span class="fu">row_number</span>(), <span class="at">.before =</span> dmg_admission_age) <span class="sc">%&gt;%</span> <span class="co"># Add ID column for realism</span></span>
-<span id="cb1-11"><a></a>  <span class="fu">mutate</span>(</span>
-<span id="cb1-12"><a></a>    <span class="at">outcome =</span> <span class="fu">factor</span>(outcome, <span class="at">levels =</span> <span class="fu">c</span>(<span class="st">"not_centenarian"</span>, <span class="st">"centenarian"</span>))</span>
-<span id="cb1-13"><a></a>  ) <span class="sc">%&gt;%</span> <span class="co"># Ensure correct outcome reference level</span></span>
-<span id="cb1-14"><a></a>  <span class="fu">mutate_if</span>(is.logical, as.factor) <span class="co"># Convert logicals to factors for modeling</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb1"><pre class="sourceCode numberSource r number-lines code-with-copy"><code class="sourceCode r"><span id="cb1-1"><a aria-label="1"></a><span class="co"># Load Required Packages</span></span>
+<span id="cb1-2"><a aria-label="2"></a><span class="fu">library</span>(tidyverse)</span>
+<span id="cb1-3"><a aria-label="3"></a><span class="fu">library</span>(tidymodels)</span>
+<span id="cb1-4"><a aria-label="4"></a><span class="fu">source</span>(<span class="st">"scripts/00 - funcs.R"</span>)</span>
+<span id="cb1-5"><a aria-label="5"></a><span class="fu">tidymodels_prefer</span>()</span>
+<span id="cb1-6"><a aria-label="6"></a></span>
+<span id="cb1-7"><a aria-label="7"></a><span class="co"># Load synthetic data and prepare for modeling</span></span>
+<span id="cb1-8"><a aria-label="8"></a><span class="fu">load</span>(<span class="st">"data/syn_data.RData"</span>)</span>
+<span id="cb1-9"><a aria-label="9"></a>ml_df <span class="ot">&lt;-</span> syn <span class="sc">%&gt;%</span></span>
+<span id="cb1-10"><a aria-label="10"></a>  <span class="fu">mutate</span>(<span class="at">id =</span> <span class="fu">row_number</span>(), <span class="at">.before =</span> dmg_admission_age) <span class="sc">%&gt;%</span> <span class="co"># Add ID column for realism</span></span>
+<span id="cb1-11"><a aria-label="11"></a>  <span class="fu">mutate</span>(</span>
+<span id="cb1-12"><a aria-label="12"></a>    <span class="at">outcome =</span> <span class="fu">factor</span>(outcome, <span class="at">levels =</span> <span class="fu">c</span>(<span class="st">"not_centenarian"</span>, <span class="st">"centenarian"</span>))</span>
+<span id="cb1-13"><a aria-label="13"></a>  ) <span class="sc">%&gt;%</span> <span class="co"># Ensure correct outcome reference level</span></span>
+<span id="cb1-14"><a aria-label="14"></a>  <span class="fu">mutate_if</span>(is.logical, as.factor) <span class="co"># Convert logicals to factors for modeling</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 </div>
 </div>
+<aside class="notes">
+<div dir="rtl">
+<ul>
+<li><strong>עבודה עם LLM:</strong> קוד הכנה כזה קל לייצר בעזרת LLM, אבל הוא לא יודע מהו האירוע שמעניין אותנו.</li>
+<li><strong>מה לבדוק:</strong> את סדר הרמות של התוצא. ב-yardstick ברירת המחדל היא שהרמה הראשונה היא האירוע, וכאן centenarian היא השנייה ולכן צריך <code>event_level = "second"</code>. בלי זה PR-AUC יחושב עבור מי שלא הגיעו לגיל 95 וייראה מצוין.</li>
+</ul>
+</div>
+<style type="text/css">
+        span.MJX_Assistive_MathML {
+          position:absolute!important;
+          clip: rect(1px, 1px, 1px, 1px);
+          padding: 1px 0 0 0!important;
+          border: 0!important;
+          height: 1px!important;
+          width: 1px!important;
+          overflow: hidden!important;
+          display:block!important;
+      }</style></aside>
 </section>
 <section id="step-2-data-splitting-resampling" class="slide level2">
 <h2>Step 2: Data Splitting &amp; Resampling</h2>
 <p>We split our data into a <strong>training set</strong> (to build the model) and a <strong>test set</strong> (to evaluate it). We also create 10-fold cross-validation (CV) resamples from the training data for robust hyperparameter tuning.</p>
 <div style="font-size:1.6em">
 <div class="cell">
-<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb2"><pre class="sourceCode numberSource r number-lines code-with-copy"><code class="sourceCode r"><span id="cb2-1"><a></a><span class="fu">set.seed</span>(<span class="dv">2020</span>)</span>
-<span id="cb2-2"><a></a><span class="co"># Create stratified train/test split</span></span>
-<span id="cb2-3"><a></a>df_split <span class="ot">&lt;-</span> <span class="fu">initial_split</span>(ml_df, <span class="at">strata =</span> outcome)</span>
-<span id="cb2-4"><a></a>df_train <span class="ot">&lt;-</span> <span class="fu">training</span>(df_split)</span>
-<span id="cb2-5"><a></a>df_test <span class="ot">&lt;-</span> <span class="fu">testing</span>(df_split)</span>
-<span id="cb2-6"><a></a></span>
-<span id="cb2-7"><a></a><span class="co"># Create cross-validation folds from the training data</span></span>
-<span id="cb2-8"><a></a>df_train_cv <span class="ot">&lt;-</span> <span class="fu">vfold_cv</span>(df_train, <span class="at">v =</span> <span class="dv">10</span>, <span class="at">strata =</span> outcome)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb2"><pre class="sourceCode numberSource r number-lines code-with-copy"><code class="sourceCode r"><span id="cb2-1"><a aria-label="1"></a><span class="fu">set.seed</span>(<span class="dv">2020</span>)</span>
+<span id="cb2-2"><a aria-label="2"></a><span class="co"># Create stratified train/test split</span></span>
+<span id="cb2-3"><a aria-label="3"></a>df_split <span class="ot">&lt;-</span> <span class="fu">initial_split</span>(ml_df, <span class="at">strata =</span> outcome)</span>
+<span id="cb2-4"><a aria-label="4"></a>df_train <span class="ot">&lt;-</span> <span class="fu">training</span>(df_split)</span>
+<span id="cb2-5"><a aria-label="5"></a>df_test <span class="ot">&lt;-</span> <span class="fu">testing</span>(df_split)</span>
+<span id="cb2-6"><a aria-label="6"></a></span>
+<span id="cb2-7"><a aria-label="7"></a><span class="co"># Create cross-validation folds from the training data</span></span>
+<span id="cb2-8"><a aria-label="8"></a>df_train_cv <span class="ot">&lt;-</span> <span class="fu">vfold_cv</span>(df_train, <span class="at">v =</span> <span class="dv">10</span>, <span class="at">strata =</span> outcome)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 </div>
 </div>
 </section>
@@ -1687,83 +2514,101 @@ Table&nbsp;1
 <div class="cell">
 <details open="" class="code-fold">
 <summary>Code</summary>
-<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb3"><pre class="sourceCode numberSource r number-lines code-with-copy"><code class="sourceCode r"><span id="cb3-1"><a></a>lasso_rec <span class="ot">&lt;-</span> <span class="fu">recipe</span>(</span>
-<span id="cb3-2"><a></a>  outcome <span class="sc">~</span> .,</span>
-<span id="cb3-3"><a></a>  <span class="at">data =</span> df_train,</span>
-<span id="cb3-4"><a></a>  <span class="at">strings_as_factors =</span> <span class="cn">FALSE</span></span>
-<span id="cb3-5"><a></a>) <span class="sc">%&gt;%</span></span>
-<span id="cb3-6"><a></a>  <span class="fu">update_role</span>(id, <span class="at">new_role =</span> <span class="st">"ID"</span>) <span class="sc">%&gt;%</span> <span class="co"># Remove ID variables from predictors</span></span>
-<span id="cb3-7"><a></a>  <span class="fu">step_rm</span>(<span class="sc">!!</span><span class="fu">all_of</span>(miss_10_vars)) <span class="sc">%&gt;%</span> <span class="co"># Remove variables with &gt;10% missing data</span></span>
-<span id="cb3-8"><a></a>  <span class="fu">step_impute_knn</span>(<span class="fu">all_predictors</span>(), <span class="at">neighbors =</span> <span class="dv">3</span>) <span class="sc">%&gt;%</span> <span class="co"># Handle missing data with KNN imputation</span></span>
-<span id="cb3-9"><a></a>  <span class="fu">step_date</span>(</span>
-<span id="cb3-10"><a></a>    <span class="fu">all_date_predictors</span>(),</span>
-<span id="cb3-11"><a></a>    <span class="at">keep_original_cols =</span> <span class="cn">FALSE</span>,</span>
-<span id="cb3-12"><a></a>    <span class="at">features =</span> <span class="st">"month"</span></span>
-<span id="cb3-13"><a></a>  ) <span class="sc">%&gt;%</span> <span class="co"># Convert dates to month</span></span>
-<span id="cb3-14"><a></a>  <span class="fu">step_other</span>(</span>
-<span id="cb3-15"><a></a>    <span class="fu">all_nominal_predictors</span>(),</span>
-<span id="cb3-16"><a></a>    <span class="at">threshold =</span> thresh_other,</span>
-<span id="cb3-17"><a></a>    <span class="at">other =</span> <span class="st">"other_combined"</span></span>
-<span id="cb3-18"><a></a>  ) <span class="sc">%&gt;%</span> <span class="co"># Group infrequent categorical levels</span></span>
-<span id="cb3-19"><a></a>  <span class="fu">step_dummy</span>(<span class="fu">all_nominal_predictors</span>(), <span class="at">naming =</span> new_sep_names) <span class="sc">%&gt;%</span> <span class="co"># Create dummy variables</span></span>
-<span id="cb3-20"><a></a>  <span class="fu">step_zv</span>(<span class="fu">all_numeric_predictors</span>()) <span class="sc">%&gt;%</span> <span class="co"># Remove zero variance predictors</span></span>
-<span id="cb3-21"><a></a>  <span class="fu">step_corr</span>(</span>
-<span id="cb3-22"><a></a>    <span class="fu">all_numeric_predictors</span>(),</span>
-<span id="cb3-23"><a></a>    <span class="at">threshold =</span> thresh_corr,</span>
-<span id="cb3-24"><a></a>    <span class="at">method =</span> <span class="st">"spearman"</span></span>
-<span id="cb3-25"><a></a>  ) <span class="sc">%&gt;%</span> <span class="co"># Remove highly correlated variables</span></span>
-<span id="cb3-26"><a></a>  <span class="fu">step_normalize</span>(<span class="fu">all_numeric_predictors</span>())   <span class="co"># Normalize numeric variables (Important for LASSO!)</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb3"><pre class="sourceCode numberSource r number-lines code-with-copy"><code class="sourceCode r"><span id="cb3-1"><a aria-label="1"></a>lasso_rec <span class="ot">&lt;-</span> <span class="fu">recipe</span>(</span>
+<span id="cb3-2"><a aria-label="2"></a>  outcome <span class="sc">~</span> .,</span>
+<span id="cb3-3"><a aria-label="3"></a>  <span class="at">data =</span> df_train,</span>
+<span id="cb3-4"><a aria-label="4"></a>  <span class="at">strings_as_factors =</span> <span class="cn">FALSE</span></span>
+<span id="cb3-5"><a aria-label="5"></a>) <span class="sc">%&gt;%</span></span>
+<span id="cb3-6"><a aria-label="6"></a>  <span class="fu">update_role</span>(id, <span class="at">new_role =</span> <span class="st">"ID"</span>) <span class="sc">%&gt;%</span> <span class="co"># Remove ID variables from predictors</span></span>
+<span id="cb3-7"><a aria-label="7"></a>  <span class="fu">step_rm</span>(dmg_immigration_year, med_fev) <span class="sc">%&gt;%</span> <span class="co"># Remove variables with &gt;10% missing data</span></span>
+<span id="cb3-8"><a aria-label="8"></a>  <span class="fu">step_impute_knn</span>(<span class="fu">all_predictors</span>(), <span class="at">neighbors =</span> <span class="dv">3</span>) <span class="sc">%&gt;%</span> <span class="co"># Handle missing data with KNN imputation</span></span>
+<span id="cb3-9"><a aria-label="9"></a>  <span class="fu">step_date</span>(</span>
+<span id="cb3-10"><a aria-label="10"></a>    <span class="fu">all_date_predictors</span>(),</span>
+<span id="cb3-11"><a aria-label="11"></a>    <span class="at">keep_original_cols =</span> <span class="cn">FALSE</span>,</span>
+<span id="cb3-12"><a aria-label="12"></a>    <span class="at">features =</span> <span class="st">"month"</span></span>
+<span id="cb3-13"><a aria-label="13"></a>  ) <span class="sc">%&gt;%</span> <span class="co"># Convert dates to month</span></span>
+<span id="cb3-14"><a aria-label="14"></a>  <span class="fu">step_other</span>(</span>
+<span id="cb3-15"><a aria-label="15"></a>    <span class="fu">all_nominal_predictors</span>(),</span>
+<span id="cb3-16"><a aria-label="16"></a>    <span class="at">threshold =</span> thresh_other,</span>
+<span id="cb3-17"><a aria-label="17"></a>    <span class="at">other =</span> <span class="st">"other_combined"</span></span>
+<span id="cb3-18"><a aria-label="18"></a>  ) <span class="sc">%&gt;%</span> <span class="co"># Group infrequent categorical levels</span></span>
+<span id="cb3-19"><a aria-label="19"></a>  <span class="fu">step_dummy</span>(<span class="fu">all_nominal_predictors</span>(), <span class="at">naming =</span> new_sep_names) <span class="sc">%&gt;%</span> <span class="co"># Create dummy variables</span></span>
+<span id="cb3-20"><a aria-label="20"></a>  <span class="fu">step_zv</span>(<span class="fu">all_numeric_predictors</span>()) <span class="sc">%&gt;%</span> <span class="co"># Remove zero variance predictors</span></span>
+<span id="cb3-21"><a aria-label="21"></a>  <span class="fu">step_corr</span>(</span>
+<span id="cb3-22"><a aria-label="22"></a>    <span class="fu">all_numeric_predictors</span>(),</span>
+<span id="cb3-23"><a aria-label="23"></a>    <span class="at">threshold =</span> thresh_corr,</span>
+<span id="cb3-24"><a aria-label="24"></a>    <span class="at">method =</span> <span class="st">"spearman"</span></span>
+<span id="cb3-25"><a aria-label="25"></a>  ) <span class="sc">%&gt;%</span> <span class="co"># Remove highly correlated variables</span></span>
+<span id="cb3-26"><a aria-label="26"></a>  <span class="fu">step_normalize</span>(<span class="fu">all_numeric_predictors</span>())   <span class="co"># Normalize numeric variables (Important for LASSO!)</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 </details>
 </div>
 <div class="cell">
 <details class="code-fold">
 <summary>Code</summary>
-<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb4"><pre class="sourceCode numberSource r number-lines code-with-copy"><code class="sourceCode r"><span id="cb4-1"><a></a>xgb_rec <span class="ot">&lt;-</span> <span class="fu">recipe</span>(outcome <span class="sc">~</span> ., <span class="at">data =</span> df_train, <span class="at">strings_as_factors =</span> <span class="cn">FALSE</span>) <span class="sc">%&gt;%</span></span>
-<span id="cb4-2"><a></a>  <span class="co"># Remove ID variables from predictors</span></span>
-<span id="cb4-3"><a></a>  <span class="fu">update_role</span>(id, <span class="at">new_role =</span> <span class="st">"ID"</span>) <span class="sc">%&gt;%</span></span>
-<span id="cb4-4"><a></a>  <span class="fu">step_date</span>(</span>
-<span id="cb4-5"><a></a>    <span class="fu">all_date_predictors</span>(),</span>
-<span id="cb4-6"><a></a>    <span class="at">keep_original_cols =</span> <span class="cn">FALSE</span>,</span>
-<span id="cb4-7"><a></a>    <span class="at">features =</span> <span class="st">"month"</span></span>
-<span id="cb4-8"><a></a>  ) <span class="sc">%&gt;%</span> <span class="co"># Convert dates to month</span></span>
-<span id="cb4-9"><a></a>  <span class="fu">step_integer</span>(<span class="fu">all_ordered_predictors</span>()) <span class="sc">%&gt;%</span> <span class="co"># Convert ordered factors to integers</span></span>
-<span id="cb4-10"><a></a>  <span class="fu">step_other</span>(</span>
-<span id="cb4-11"><a></a>    <span class="fu">all_nominal_predictors</span>(),</span>
-<span id="cb4-12"><a></a>    <span class="at">threshold =</span> thresh_other,</span>
-<span id="cb4-13"><a></a>    <span class="at">other =</span> <span class="st">"other_combined"</span></span>
-<span id="cb4-14"><a></a>  ) <span class="sc">%&gt;%</span> <span class="co"># Group infrequent categorical levels</span></span>
-<span id="cb4-15"><a></a>  <span class="fu">step_unknown</span>(<span class="fu">all_nominal_predictors</span>()) <span class="sc">%&gt;%</span> <span class="co"># Create Unknown category for missing categorical data</span></span>
-<span id="cb4-16"><a></a>  <span class="fu">step_dummy</span>(<span class="fu">all_nominal_predictors</span>(), <span class="at">naming =</span> new_sep_names) <span class="sc">%&gt;%</span>   <span class="co"># Create dummy variables</span></span>
-<span id="cb4-17"><a></a>  <span class="fu">step_zv</span>(<span class="fu">all_numeric_predictors</span>()) <span class="sc">%&gt;%</span>   <span class="co"># Remove zero variance predictors</span></span>
-<span id="cb4-18"><a></a>  <span class="fu">step_corr</span>(</span>
-<span id="cb4-19"><a></a>    <span class="fu">all_numeric_predictors</span>(),</span>
-<span id="cb4-20"><a></a>    <span class="at">threshold =</span> thresh_corr,</span>
-<span id="cb4-21"><a></a>    <span class="at">method =</span> <span class="st">"spearman"</span></span>
-<span id="cb4-22"><a></a>  )   <span class="co"># Remove highly correlated variables</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb4"><pre class="sourceCode numberSource r number-lines code-with-copy"><code class="sourceCode r"><span id="cb4-1"><a aria-label="1"></a>xgb_rec <span class="ot">&lt;-</span> <span class="fu">recipe</span>(outcome <span class="sc">~</span> ., <span class="at">data =</span> df_train, <span class="at">strings_as_factors =</span> <span class="cn">FALSE</span>) <span class="sc">%&gt;%</span></span>
+<span id="cb4-2"><a aria-label="2"></a>  <span class="co"># Remove ID variables from predictors</span></span>
+<span id="cb4-3"><a aria-label="3"></a>  <span class="fu">update_role</span>(id, <span class="at">new_role =</span> <span class="st">"ID"</span>) <span class="sc">%&gt;%</span></span>
+<span id="cb4-4"><a aria-label="4"></a>  <span class="fu">step_date</span>(</span>
+<span id="cb4-5"><a aria-label="5"></a>    <span class="fu">all_date_predictors</span>(),</span>
+<span id="cb4-6"><a aria-label="6"></a>    <span class="at">keep_original_cols =</span> <span class="cn">FALSE</span>,</span>
+<span id="cb4-7"><a aria-label="7"></a>    <span class="at">features =</span> <span class="st">"month"</span></span>
+<span id="cb4-8"><a aria-label="8"></a>  ) <span class="sc">%&gt;%</span> <span class="co"># Convert dates to month</span></span>
+<span id="cb4-9"><a aria-label="9"></a>  <span class="fu">step_integer</span>(<span class="fu">all_ordered_predictors</span>()) <span class="sc">%&gt;%</span> <span class="co"># Convert ordered factors to integers</span></span>
+<span id="cb4-10"><a aria-label="10"></a>  <span class="fu">step_other</span>(</span>
+<span id="cb4-11"><a aria-label="11"></a>    <span class="fu">all_nominal_predictors</span>(),</span>
+<span id="cb4-12"><a aria-label="12"></a>    <span class="at">threshold =</span> thresh_other,</span>
+<span id="cb4-13"><a aria-label="13"></a>    <span class="at">other =</span> <span class="st">"other_combined"</span></span>
+<span id="cb4-14"><a aria-label="14"></a>  ) <span class="sc">%&gt;%</span> <span class="co"># Group infrequent categorical levels</span></span>
+<span id="cb4-15"><a aria-label="15"></a>  <span class="fu">step_unknown</span>(<span class="fu">all_nominal_predictors</span>()) <span class="sc">%&gt;%</span> <span class="co"># Create Unknown category for missing categorical data</span></span>
+<span id="cb4-16"><a aria-label="16"></a>  <span class="fu">step_dummy</span>(<span class="fu">all_nominal_predictors</span>(), <span class="at">naming =</span> new_sep_names) <span class="sc">%&gt;%</span>   <span class="co"># Create dummy variables</span></span>
+<span id="cb4-17"><a aria-label="17"></a>  <span class="fu">step_zv</span>(<span class="fu">all_numeric_predictors</span>()) <span class="sc">%&gt;%</span>   <span class="co"># Remove zero variance predictors</span></span>
+<span id="cb4-18"><a aria-label="18"></a>  <span class="fu">step_corr</span>(</span>
+<span id="cb4-19"><a aria-label="19"></a>    <span class="fu">all_numeric_predictors</span>(),</span>
+<span id="cb4-20"><a aria-label="20"></a>    <span class="at">threshold =</span> thresh_corr,</span>
+<span id="cb4-21"><a aria-label="21"></a>    <span class="at">method =</span> <span class="st">"spearman"</span></span>
+<span id="cb4-22"><a aria-label="22"></a>  )   <span class="co"># Remove highly correlated variables</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 </details>
 </div>
 </div>
+<aside class="notes">
+<div dir="rtl">
+<ul>
+<li><strong>עבודה עם LLM:</strong> אפשר לבקש ממנו להסביר כל שלב ב-recipe או להציע שלבים חסרים.</li>
+<li><strong>מה לבדוק:</strong> שכל שלב נאמד רק על נתוני האימון, שהסדר הגיוני (למשל נרמול אחרי יצירת משתני דמה), ושאין משתנה שנמדד אחרי התוצא או נגזר ממנו.</li>
+</ul>
+</div>
+<style type="text/css">
+        span.MJX_Assistive_MathML {
+          position:absolute!important;
+          clip: rect(1px, 1px, 1px, 1px);
+          padding: 1px 0 0 0!important;
+          border: 0!important;
+          height: 1px!important;
+          width: 1px!important;
+          overflow: hidden!important;
+          display:block!important;
+      }</style></aside>
 </section>
 <section id="step-4-model-specification-tuning" class="slide level2">
 <h2>Step 4: Model Specification &amp; Tuning</h2>
 <p>We define our models using the <code>parsnip</code> package. Note the <code>penalty = tune()</code> and <code>trees = tune()</code>, etc. These are placeholders that tell tidymodels we want to find the best values for these hyperparameters during tuning.</p>
 <div style="font-size:1.6em">
 <div class="cell">
-<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb5"><pre class="sourceCode numberSource r number-lines code-with-copy"><code class="sourceCode r"><span id="cb5-1"><a></a>lasso_spec <span class="ot">&lt;-</span> <span class="fu">logistic_reg</span>(<span class="at">penalty =</span> <span class="fu">tune</span>(), <span class="at">mixture =</span> <span class="dv">1</span>) <span class="sc">%&gt;%</span></span>
-<span id="cb5-2"><a></a>  <span class="fu">set_engine</span>(<span class="st">"glmnet"</span>) <span class="sc">%&gt;%</span></span>
-<span id="cb5-3"><a></a>  <span class="fu">set_mode</span>(<span class="st">'classification'</span>)</span>
-<span id="cb5-4"><a></a></span>
-<span id="cb5-5"><a></a>xgb_spec <span class="ot">&lt;-</span> <span class="fu">boost_tree</span>(</span>
-<span id="cb5-6"><a></a>  <span class="at">trees =</span> <span class="fu">tune</span>(), <span class="co"># Number of boosting iterations (models to ensemble)</span></span>
-<span id="cb5-7"><a></a>  <span class="at">tree_depth =</span> <span class="fu">tune</span>(), <span class="co"># Maximum depth of each tree (controls model complexity)</span></span>
-<span id="cb5-8"><a></a>  <span class="at">min_n =</span> <span class="fu">tune</span>(), <span class="co"># Minimum samples required in a node before splitting</span></span>
-<span id="cb5-9"><a></a>  <span class="at">loss_reduction =</span> <span class="fu">tune</span>(), <span class="co"># Minimum loss reduction required for splits (regularization)</span></span>
-<span id="cb5-10"><a></a>  <span class="at">sample_size =</span> <span class="fu">tune</span>(), <span class="co"># Proportion of training data used for each tree</span></span>
-<span id="cb5-11"><a></a>  <span class="at">mtry =</span> <span class="fu">tune</span>(), <span class="co"># Number of predictors randomly sampled at each split</span></span>
-<span id="cb5-12"><a></a>  <span class="at">learn_rate =</span> <span class="fu">tune</span>() <span class="co"># Learning rate (controls overfitting)</span></span>
-<span id="cb5-13"><a></a>) <span class="sc">%&gt;%</span></span>
-<span id="cb5-14"><a></a>  <span class="fu">set_engine</span>(<span class="st">"xgboost"</span>) <span class="sc">%&gt;%</span></span>
-<span id="cb5-15"><a></a>  <span class="fu">set_mode</span>(<span class="st">"classification"</span>) <span class="co"># Classification task - XGBoost can also do regression</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb5"><pre class="sourceCode numberSource r number-lines code-with-copy"><code class="sourceCode r"><span id="cb5-1"><a aria-label="1"></a>lasso_spec <span class="ot">&lt;-</span> <span class="fu">logistic_reg</span>(<span class="at">penalty =</span> <span class="fu">tune</span>(), <span class="at">mixture =</span> <span class="dv">1</span>) <span class="sc">%&gt;%</span></span>
+<span id="cb5-2"><a aria-label="2"></a>  <span class="fu">set_engine</span>(<span class="st">"glmnet"</span>) <span class="sc">%&gt;%</span></span>
+<span id="cb5-3"><a aria-label="3"></a>  <span class="fu">set_mode</span>(<span class="st">'classification'</span>)</span>
+<span id="cb5-4"><a aria-label="4"></a></span>
+<span id="cb5-5"><a aria-label="5"></a>xgb_spec <span class="ot">&lt;-</span> <span class="fu">boost_tree</span>(</span>
+<span id="cb5-6"><a aria-label="6"></a>  <span class="at">trees =</span> <span class="fu">tune</span>(), <span class="co"># Number of boosting iterations (models to ensemble)</span></span>
+<span id="cb5-7"><a aria-label="7"></a>  <span class="at">tree_depth =</span> <span class="fu">tune</span>(), <span class="co"># Maximum depth of each tree (controls model complexity)</span></span>
+<span id="cb5-8"><a aria-label="8"></a>  <span class="at">min_n =</span> <span class="fu">tune</span>(), <span class="co"># Minimum samples required in a node before splitting</span></span>
+<span id="cb5-9"><a aria-label="9"></a>  <span class="at">loss_reduction =</span> <span class="fu">tune</span>(), <span class="co"># Minimum loss reduction required for splits (regularization)</span></span>
+<span id="cb5-10"><a aria-label="10"></a>  <span class="at">sample_size =</span> <span class="fu">tune</span>(), <span class="co"># Proportion of training data used for each tree</span></span>
+<span id="cb5-11"><a aria-label="11"></a>  <span class="at">mtry =</span> <span class="fu">tune</span>(), <span class="co"># Number of predictors randomly sampled at each split</span></span>
+<span id="cb5-12"><a aria-label="12"></a>  <span class="at">learn_rate =</span> <span class="fu">tune</span>() <span class="co"># Learning rate (controls overfitting)</span></span>
+<span id="cb5-13"><a aria-label="13"></a>) <span class="sc">%&gt;%</span></span>
+<span id="cb5-14"><a aria-label="14"></a>  <span class="fu">set_engine</span>(<span class="st">"xgboost"</span>) <span class="sc">%&gt;%</span></span>
+<span id="cb5-15"><a aria-label="15"></a>  <span class="fu">set_mode</span>(<span class="st">"classification"</span>) <span class="co"># Classification task - XGBoost can also do regression</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 </div>
 </div>
 </section>
@@ -1772,20 +2617,20 @@ Table&nbsp;1
 <p>A <code>workflow</code> object bundles our recipe and model specification. This is a convenient container that makes it easy to apply the same preprocessing and model fitting steps consistently.</p>
 <div style="font-size:1.6em">
 <div class="cell">
-<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb6"><pre class="sourceCode numberSource r number-lines code-with-copy"><code class="sourceCode r"><span id="cb6-1"><a></a><span class="co"># LASSO Workflow</span></span>
-<span id="cb6-2"><a></a>lasso_wf <span class="ot">&lt;-</span> <span class="fu">workflow</span>() <span class="sc">%&gt;%</span></span>
-<span id="cb6-3"><a></a>  <span class="fu">add_model</span>(lasso_spec) <span class="sc">%&gt;%</span> <span class="co"># Add model</span></span>
-<span id="cb6-4"><a></a>  <span class="fu">add_recipe</span>(lasso_rec) <span class="co"># Add recipe with preprocessing steps</span></span>
-<span id="cb6-5"><a></a></span>
-<span id="cb6-6"><a></a><span class="co"># XGBoost Workflow</span></span>
-<span id="cb6-7"><a></a>xgb_wf <span class="ot">&lt;-</span> <span class="fu">workflow</span>() <span class="sc">%&gt;%</span> </span>
-<span id="cb6-8"><a></a>  <span class="fu">add_model</span>(xgb_spec)  <span class="sc">%&gt;%</span><span class="co"># Add model</span></span>
-<span id="cb6-9"><a></a>  <span class="fu">add_recipe</span>(xgb_rec) <span class="co"># Add recipe with preprocessing steps</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb6"><pre class="sourceCode numberSource r number-lines code-with-copy"><code class="sourceCode r"><span id="cb6-1"><a aria-label="1"></a><span class="co"># LASSO Workflow</span></span>
+<span id="cb6-2"><a aria-label="2"></a>lasso_wf <span class="ot">&lt;-</span> <span class="fu">workflow</span>() <span class="sc">%&gt;%</span></span>
+<span id="cb6-3"><a aria-label="3"></a>  <span class="fu">add_model</span>(lasso_spec) <span class="sc">%&gt;%</span> <span class="co"># Add model</span></span>
+<span id="cb6-4"><a aria-label="4"></a>  <span class="fu">add_recipe</span>(lasso_rec) <span class="co"># Add recipe with preprocessing steps</span></span>
+<span id="cb6-5"><a aria-label="5"></a></span>
+<span id="cb6-6"><a aria-label="6"></a><span class="co"># XGBoost Workflow</span></span>
+<span id="cb6-7"><a aria-label="7"></a>xgb_wf <span class="ot">&lt;-</span> <span class="fu">workflow</span>() <span class="sc">%&gt;%</span> </span>
+<span id="cb6-8"><a aria-label="8"></a>  <span class="fu">add_model</span>(xgb_spec)  <span class="sc">%&gt;%</span><span class="co"># Add model</span></span>
+<span id="cb6-9"><a aria-label="9"></a>  <span class="fu">add_recipe</span>(xgb_rec) <span class="co"># Add recipe with preprocessing steps</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 </div>
 </div>
 </section>
-<section id="step-6-hyperparameter-tuning---define-grind" class="slide level2">
-<h2>Step 6: Hyperparameter Tuning - define grind</h2>
+<section id="step-6-hyperparameter-tuning---define-grid" class="slide level2">
+<h2>Step 6: Hyperparameter Tuning - define grid</h2>
 <p>Now we find the optimal hyperparameters using our cross-validation folds.</p>
 <ul>
 <li><p>For LASSO, we test 100 different values for the penalty (λ).</p></li>
@@ -1795,67 +2640,67 @@ Table&nbsp;1
 <div class="cell">
 <details open="" class="code-fold">
 <summary>Code</summary>
-<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb7"><pre class="sourceCode numberSource r number-lines code-with-copy"><code class="sourceCode r"><span id="cb7-1"><a></a><span class="co"># Create grid of penalty values for tuning</span></span>
-<span id="cb7-2"><a></a>lambda_grid <span class="ot">&lt;-</span> <span class="fu">grid_regular</span>(<span class="fu">penalty</span>(), <span class="at">levels =</span> <span class="dv">100</span>)</span>
-<span id="cb7-3"><a></a></span>
-<span id="cb7-4"><a></a><span class="co"># Using space-filling design for efficient coverage of hyperparameter space</span></span>
-<span id="cb7-5"><a></a>xgb_grid <span class="ot">&lt;-</span> <span class="fu">grid_space_filling</span>(</span>
-<span id="cb7-6"><a></a>  <span class="fu">trees</span>(),</span>
-<span id="cb7-7"><a></a>  <span class="fu">tree_depth</span>(),</span>
-<span id="cb7-8"><a></a>  <span class="fu">min_n</span>(),</span>
-<span id="cb7-9"><a></a>  <span class="fu">loss_reduction</span>(),</span>
-<span id="cb7-10"><a></a>  <span class="at">sample_size =</span> <span class="fu">sample_prop</span>(),</span>
-<span id="cb7-11"><a></a>  <span class="fu">finalize</span>(<span class="fu">mtry</span>(), df_train),</span>
-<span id="cb7-12"><a></a>  <span class="fu">learn_rate</span>(),</span>
-<span id="cb7-13"><a></a>  <span class="at">size =</span> <span class="dv">500</span></span>
-<span id="cb7-14"><a></a>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb7"><pre class="sourceCode numberSource r number-lines code-with-copy"><code class="sourceCode r"><span id="cb7-1"><a aria-label="1"></a><span class="co"># Create grid of penalty values for tuning</span></span>
+<span id="cb7-2"><a aria-label="2"></a>lambda_grid <span class="ot">&lt;-</span> <span class="fu">grid_regular</span>(<span class="fu">penalty</span>(), <span class="at">levels =</span> <span class="dv">100</span>)</span>
+<span id="cb7-3"><a aria-label="3"></a></span>
+<span id="cb7-4"><a aria-label="4"></a><span class="co"># Using space-filling design for efficient coverage of hyperparameter space</span></span>
+<span id="cb7-5"><a aria-label="5"></a>xgb_grid <span class="ot">&lt;-</span> <span class="fu">grid_space_filling</span>(</span>
+<span id="cb7-6"><a aria-label="6"></a>  <span class="fu">trees</span>(),</span>
+<span id="cb7-7"><a aria-label="7"></a>  <span class="fu">tree_depth</span>(),</span>
+<span id="cb7-8"><a aria-label="8"></a>  <span class="fu">min_n</span>(),</span>
+<span id="cb7-9"><a aria-label="9"></a>  <span class="fu">loss_reduction</span>(),</span>
+<span id="cb7-10"><a aria-label="10"></a>  <span class="at">sample_size =</span> <span class="fu">sample_prop</span>(),</span>
+<span id="cb7-11"><a aria-label="11"></a>  <span class="fu">finalize</span>(<span class="fu">mtry</span>(), df_train),</span>
+<span id="cb7-12"><a aria-label="12"></a>  <span class="fu">learn_rate</span>(),</span>
+<span id="cb7-13"><a aria-label="13"></a>  <span class="at">size =</span> <span class="dv">500</span></span>
+<span id="cb7-14"><a aria-label="14"></a>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 </details>
 </div>
 </div>
 </section>
-<section id="step-6-hyperparameter-tuning---define-grind-1" class="slide level2">
-<h2>Step 6: Hyperparameter Tuning - define grind</h2>
+<section id="step-6-hyperparameter-tuning---define-grid-1" class="slide level2">
+<h2>Step 6: Hyperparameter Tuning - define grid</h2>
 <p>The <code>tune_grid</code> function automates the process of fitting the model on each CV fold for each hyperparameter combination and evaluating the performance.</p>
 <div style="font-size:1.6em">
 <div class="cell">
 <details open="" class="code-fold">
 <summary>Code</summary>
-<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb8"><pre class="sourceCode numberSource r number-lines code-with-copy"><code class="sourceCode r"><span id="cb8-1"><a></a><span class="co"># Tune hyperparameters using cross-validation and parallel processing</span></span>
-<span id="cb8-2"><a></a>all_cores <span class="ot">&lt;-</span> parallel<span class="sc">::</span><span class="fu">detectCores</span>()</span>
-<span id="cb8-3"><a></a><span class="fu">plan</span>(multisession, <span class="at">workers =</span> all_cores <span class="sc">-</span> <span class="dv">1</span>)</span>
-<span id="cb8-4"><a></a><span class="fu">set.seed</span>(<span class="dv">2020</span>)</span>
-<span id="cb8-5"><a></a>lasso_res <span class="ot">&lt;-</span> <span class="fu">tune_grid</span>(</span>
-<span id="cb8-6"><a></a>  lasso_wf,</span>
-<span id="cb8-7"><a></a>  <span class="at">resamples =</span> df_train_cv, <span class="co"># Use defined CV folds</span></span>
-<span id="cb8-8"><a></a>  <span class="at">grid =</span> lambda_grid, <span class="co"># Use defined grid of penalty values</span></span>
-<span id="cb8-9"><a></a>  <span class="at">metrics =</span> <span class="fu">metric_set</span>(roc_auc, pr_auc), <span class="co"># Evaluate using ROC-AUC and PR-AUC</span></span>
-<span id="cb8-10"><a></a>  <span class="at">control =</span> ctl_grid_lasso <span class="co"># Use parallel processing controls</span></span>
-<span id="cb8-11"><a></a>)</span>
-<span id="cb8-12"><a></a><span class="fu">plan</span>(sequential) <span class="co"># Return to sequential processing</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb8"><pre class="sourceCode numberSource r number-lines code-with-copy"><code class="sourceCode r"><span id="cb8-1"><a aria-label="1"></a><span class="co"># Tune hyperparameters using cross-validation and parallel processing</span></span>
+<span id="cb8-2"><a aria-label="2"></a>all_cores <span class="ot">&lt;-</span> parallel<span class="sc">::</span><span class="fu">detectCores</span>()</span>
+<span id="cb8-3"><a aria-label="3"></a><span class="fu">plan</span>(multisession, <span class="at">workers =</span> all_cores <span class="sc">-</span> <span class="dv">1</span>)</span>
+<span id="cb8-4"><a aria-label="4"></a><span class="fu">set.seed</span>(<span class="dv">2020</span>)</span>
+<span id="cb8-5"><a aria-label="5"></a>lasso_res <span class="ot">&lt;-</span> <span class="fu">tune_grid</span>(</span>
+<span id="cb8-6"><a aria-label="6"></a>  lasso_wf,</span>
+<span id="cb8-7"><a aria-label="7"></a>  <span class="at">resamples =</span> df_train_cv, <span class="co"># Use defined CV folds</span></span>
+<span id="cb8-8"><a aria-label="8"></a>  <span class="at">grid =</span> lambda_grid, <span class="co"># Use defined grid of penalty values</span></span>
+<span id="cb8-9"><a aria-label="9"></a>  <span class="at">metrics =</span> <span class="fu">metric_set</span>(roc_auc, pr_auc), <span class="co"># Evaluate using ROC-AUC and PR-AUC</span></span>
+<span id="cb8-10"><a aria-label="10"></a>  <span class="at">control =</span> ctl_grid_lasso <span class="co"># Use parallel processing controls</span></span>
+<span id="cb8-11"><a aria-label="11"></a>)</span>
+<span id="cb8-12"><a aria-label="12"></a><span class="fu">plan</span>(sequential) <span class="co"># Return to sequential processing</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 </details>
 </div>
 <div class="cell">
 <details class="code-fold">
 <summary>Code</summary>
-<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb9"><pre class="sourceCode numberSource r number-lines code-with-copy"><code class="sourceCode r"><span id="cb9-1"><a></a><span class="co"># Tune hyperparameters using cross-validation and parallel processing</span></span>
-<span id="cb9-2"><a></a>all_cores <span class="ot">&lt;-</span> parallel<span class="sc">::</span><span class="fu">detectCores</span>()</span>
-<span id="cb9-3"><a></a><span class="fu">plan</span>(multisession, <span class="at">workers =</span> all_cores <span class="sc">-</span> <span class="dv">1</span>)</span>
-<span id="cb9-4"><a></a><span class="fu">set.seed</span>(<span class="dv">2020</span>)</span>
-<span id="cb9-5"><a></a>xgb_res <span class="ot">&lt;-</span> <span class="fu">tune_grid</span>(</span>
-<span id="cb9-6"><a></a>  xgb_wf,</span>
-<span id="cb9-7"><a></a>  <span class="at">resamples =</span> df_train_cv,</span>
-<span id="cb9-8"><a></a>  <span class="at">grid =</span> xgb_grid,</span>
-<span id="cb9-9"><a></a>  <span class="at">metrics =</span> <span class="fu">metric_set</span>(roc_auc, pr_auc), <span class="co"># Evaluate using ROC-AUC and PR-AUC</span></span>
-<span id="cb9-10"><a></a>  <span class="at">control =</span> ctl_grid</span>
-<span id="cb9-11"><a></a>)</span>
-<span id="cb9-12"><a></a><span class="fu">plan</span>(sequential) <span class="co"># Return to sequential processing</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb9"><pre class="sourceCode numberSource r number-lines code-with-copy"><code class="sourceCode r"><span id="cb9-1"><a aria-label="1"></a><span class="co"># Tune hyperparameters using cross-validation and parallel processing</span></span>
+<span id="cb9-2"><a aria-label="2"></a>all_cores <span class="ot">&lt;-</span> parallel<span class="sc">::</span><span class="fu">detectCores</span>()</span>
+<span id="cb9-3"><a aria-label="3"></a><span class="fu">plan</span>(multisession, <span class="at">workers =</span> all_cores <span class="sc">-</span> <span class="dv">1</span>)</span>
+<span id="cb9-4"><a aria-label="4"></a><span class="fu">set.seed</span>(<span class="dv">2020</span>)</span>
+<span id="cb9-5"><a aria-label="5"></a>xgb_res <span class="ot">&lt;-</span> <span class="fu">tune_grid</span>(</span>
+<span id="cb9-6"><a aria-label="6"></a>  xgb_wf,</span>
+<span id="cb9-7"><a aria-label="7"></a>  <span class="at">resamples =</span> df_train_cv,</span>
+<span id="cb9-8"><a aria-label="8"></a>  <span class="at">grid =</span> xgb_grid,</span>
+<span id="cb9-9"><a aria-label="9"></a>  <span class="at">metrics =</span> <span class="fu">metric_set</span>(roc_auc, pr_auc), <span class="co"># Evaluate using ROC-AUC and PR-AUC</span></span>
+<span id="cb9-10"><a aria-label="10"></a>  <span class="at">control =</span> ctl_grid</span>
+<span id="cb9-11"><a aria-label="11"></a>)</span>
+<span id="cb9-12"><a aria-label="12"></a><span class="fu">plan</span>(sequential) <span class="co"># Return to sequential processing</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 </details>
 </div>
 </div>
 </section>
 <section id="step-6-hyperparameter-tuning---tuning-results" class="slide level2">
 <h2>Step 6: Hyperparameter Tuning - Tuning Results</h2>
-<p>Visualizing the tuning results helps us understand how hyperparameters affect performance. The plot shows the ROC AUC for each penalty value tested for the LASSO model. We want to pick the penalty that gives the highest AUC.</p>
+<p>Visualizing the tuning results helps us understand how hyperparameters affect performance. The plots show the ROC AUC and PR AUC for each value tested (left: LASSO penalty, right: XGBoost hyperparameters). We want to pick the values that give the highest AUC.</p>
 <div class="columns">
 <div class="column" style="width:50%;">
 <div class="cell">
@@ -1890,23 +2735,23 @@ Table&nbsp;1
 <p>This provides an unbiased estimate of how our model will perform on new data.</p>
 <div style="font-size:1.6em">
 <div class="cell">
-<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb10"><pre class="sourceCode numberSource r number-lines code-with-copy"><code class="sourceCode r"><span id="cb10-1"><a></a><span class="co"># Select best hyperparameters based on ROC AUC</span></span>
-<span id="cb10-2"><a></a>lasso_best_auc <span class="ot">&lt;-</span> <span class="fu">select_best</span>(lasso_res, <span class="at">metric =</span> <span class="st">"roc_auc"</span>)</span>
-<span id="cb10-3"><a></a>xgb_best_auc <span class="ot">&lt;-</span> <span class="fu">select_best</span>(xgb_res, <span class="at">metric =</span> <span class="st">"roc_auc"</span>)</span>
-<span id="cb10-4"><a></a></span>
-<span id="cb10-5"><a></a><span class="co"># Finalize workflows</span></span>
-<span id="cb10-6"><a></a>final_lasso <span class="ot">&lt;-</span> <span class="fu">finalize_workflow</span>(lasso_wf, lasso_best_auc)</span>
-<span id="cb10-7"><a></a>final_xgb <span class="ot">&lt;-</span> <span class="fu">finalize_workflow</span>(xgb_wf, xgb_best_auc)</span>
-<span id="cb10-8"><a></a></span>
-<span id="cb10-9"><a></a><span class="co"># Perform the final fit on the train/test split</span></span>
-<span id="cb10-10"><a></a>final_lasso_fit <span class="ot">&lt;-</span> final_lasso <span class="sc">%&gt;%</span> <span class="fu">last_fit</span>(df_split)</span>
-<span id="cb10-11"><a></a>final_xgb_fit <span class="ot">&lt;-</span> final_xgb <span class="sc">%&gt;%</span> <span class="fu">last_fit</span>(df_split)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb10"><pre class="sourceCode numberSource r number-lines code-with-copy"><code class="sourceCode r"><span id="cb10-1"><a aria-label="1"></a><span class="co"># Select best hyperparameters based on ROC AUC</span></span>
+<span id="cb10-2"><a aria-label="2"></a>lasso_best_auc <span class="ot">&lt;-</span> <span class="fu">select_best</span>(lasso_res, <span class="at">metric =</span> <span class="st">"roc_auc"</span>)</span>
+<span id="cb10-3"><a aria-label="3"></a>xgb_best_auc <span class="ot">&lt;-</span> <span class="fu">select_best</span>(xgb_res, <span class="at">metric =</span> <span class="st">"roc_auc"</span>)</span>
+<span id="cb10-4"><a aria-label="4"></a></span>
+<span id="cb10-5"><a aria-label="5"></a><span class="co"># Finalize workflows</span></span>
+<span id="cb10-6"><a aria-label="6"></a>final_lasso <span class="ot">&lt;-</span> <span class="fu">finalize_workflow</span>(lasso_wf, lasso_best_auc)</span>
+<span id="cb10-7"><a aria-label="7"></a>final_xgb <span class="ot">&lt;-</span> <span class="fu">finalize_workflow</span>(xgb_wf, xgb_best_auc)</span>
+<span id="cb10-8"><a aria-label="8"></a></span>
+<span id="cb10-9"><a aria-label="9"></a><span class="co"># Perform the final fit on the train/test split</span></span>
+<span id="cb10-10"><a aria-label="10"></a>final_lasso_fit <span class="ot">&lt;-</span> final_lasso <span class="sc">%&gt;%</span> <span class="fu">last_fit</span>(df_split)</span>
+<span id="cb10-11"><a aria-label="11"></a>final_xgb_fit <span class="ot">&lt;-</span> final_xgb <span class="sc">%&gt;%</span> <span class="fu">last_fit</span>(df_split)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 </div>
 </div>
 </section>
 <section id="step-8-final-model-evaluation" class="slide level2">
 <h2>Step 8: Final Model Evaluation</h2>
-<p>The <code>collect_metrics()</code> function shows the performance on the hold-out test set. We can see that the XGBoost model achieved a higher ROC AUC and PR AUC compared to the LASSO model.</p>
+<p>The <code>collect_metrics()</code> function shows the performance on the hold-out test set. We can see that the XGBoost model achieved a higher ROC AUC (and PR AUC, as shown earlier) compared to the LASSO model, along with a slightly better (lower) Brier score, while accuracy was identical.</p>
 <table class="caption-top">
 <thead>
 <tr class="header">
@@ -1924,15 +2769,33 @@ Table&nbsp;1
 <tr class="even">
 <td style="text-align: left;">Brier Score</td>
 <td style="text-align: right;">0.062</td>
-<td style="text-align: right;">0.068</td>
+<td style="text-align: right;">0.061</td>
 </tr>
 <tr class="odd">
 <td style="text-align: left;">ROC AUC</td>
-<td style="text-align: right;">0.632</td>
-<td style="text-align: right;">0.696</td>
+<td style="text-align: right;">0.633</td>
+<td style="text-align: right;">0.712</td>
 </tr>
 </tbody>
 </table>
+<aside class="notes">
+<div dir="rtl">
+<ul>
+<li><strong>עבודה עם LLM:</strong> אפשר לבקש ממנו לנסח את פסקת התוצאות מתוך הטבלה.</li>
+<li><strong>מה לבדוק:</strong> כל מספר מול הפלט המקורי, ושהסיכום לא מגזים בגודל ההבדלים ולא מתעלם ממדדים שאינם תומכים במסקנה. כאן ל-XGBoost יש ROC AUC גבוה יותר, אבל היתרון ב-Brier Score קטן, וה-accuracy זהה.</li>
+</ul>
+</div>
+<style type="text/css">
+        span.MJX_Assistive_MathML {
+          position:absolute!important;
+          clip: rect(1px, 1px, 1px, 1px);
+          padding: 1px 0 0 0!important;
+          border: 0!important;
+          height: 1px!important;
+          width: 1px!important;
+          overflow: hidden!important;
+          display:block!important;
+      }</style></aside>
 </section></section>
 <section>
 <section id="explainable-ai-opening-the-black-box" class="title-slide slide level1 center">
@@ -1944,15 +2807,15 @@ Table&nbsp;1
 <p>While models like XGBoost are powerful, their complexity makes them “black boxes.” We can’t just look at coefficients to understand them.</p>
 <p>XAI methods help us understand:</p>
 <ul>
-<li><p>What features are most important? (Global interpretation)</p></li>
+<li><p>What features are most important for the model’s predictions? (Global interpretation)</p></li>
 <li><p>Why did the model make a specific prediction for a single patient? (Local interpretation)</p></li>
 <li><p>How does a feature’s value affect the prediction? (Feature effects)</p></li>
 </ul>
-<p>This is crucial for clinical trust, model debugging, and discovering new insights.</p>
+<p>This is crucial for clinical trust, model debugging, and generating new hypotheses.</p>
 </section>
 <section id="lasso-coefficients" class="slide level2">
 <h2>LASSO Coefficients</h2>
-<p>LASSO provides direct interpretability through its coefficients.</p>
+<p>LASSO provides direct interpretability through its coefficients, which reflect predictive associations, not causal effects.</p>
 
 <img data-src="ml_for_epidemiology_files/figure-revealjs/unnamed-chunk-33-1.png" class="r-stretch"></section>
 <section id="shap-shapley-additive-explanations" class="slide level2">
@@ -1965,20 +2828,21 @@ Table&nbsp;1
 <li><p><strong>Positive</strong> SHAP value: Pushes the prediction <strong>towards the outcome</strong> (centenarian).</p></li>
 <li><p><strong>Negative</strong> SHAP value: Pushes the prediction <strong>away from the outcome</strong>.</p></li>
 </ul></li>
+<li><p><strong>Remember the question</strong>: SHAP explains the model’s <em>prediction</em>; an important predictor is not necessarily a <em>cause</em>.</p></li>
 </ul>
 </section>
 <section id="shap-summary-plot" class="slide level2">
 <h2>SHAP Summary Plot</h2>
 <div class="columns">
 <div class="column" style="width:50%;">
-<p><strong>Systolic Blood Pressure</strong> is the most important feature.</p>
+<p><strong>Systolic Blood Pressure</strong> is the most important feature for the model’s predictions.</p>
 <ul>
 <li><p>Low SBP (purple dots) have positive SHAP values, meaning they push the prediction towards becoming a centenarian.</p></li>
 <li><p>High SBP (yellow dots) have negative SHAP values, pushing the prediction away from it.</p></li>
 </ul>
 <p><strong>Smoking Status</strong> is also important.</p>
 <ul>
-<li>Being a smoker (yellow dot, since it’s a dummy variable) has a negative SHAP value, decreasing the chance of being a centenarian.</li>
+<li>Being a smoker (yellow dot, since it’s a dummy variable) has a negative SHAP value, decreasing the predicted chance of being a centenarian.</li>
 </ul>
 </div><div class="column" style="width:50%;">
 <div class="cell">
@@ -1991,6 +2855,25 @@ Table&nbsp;1
 </div>
 </div>
 </div></div>
+<aside class="notes">
+<div dir="rtl">
+<ul>
+<li><strong>עבודה עם LLM:</strong> LLM יכול לתאר גרף SHAP במהירות, אבל הוא מניח שהכיוון נכון.</li>
+<li><strong>מה לבדוק:</strong> איזו רמת תוצא המודל חוזה. סכום ערכי ה-SHAP ועוד ה-baseline צריך לשחזר את ה-logit של ההסתברות החזויה.</li>
+<li><strong>פרשנות:</strong> ערך SHAP מתאר תרומה לתחזית, לא השפעה סיבתית. “לחץ דם נמוך תרם לתחזית גבוהה יותר” אינו “הורדת לחץ דם מאריכה חיים”.</li>
+</ul>
+</div>
+<style type="text/css">
+        span.MJX_Assistive_MathML {
+          position:absolute!important;
+          clip: rect(1px, 1px, 1px, 1px);
+          padding: 1px 0 0 0!important;
+          border: 0!important;
+          height: 1px!important;
+          width: 1px!important;
+          overflow: hidden!important;
+          display:block!important;
+      }</style></aside>
 </section>
 <section id="shap-dependence-plot" class="slide level2">
 <h2>SHAP Dependence Plot</h2>
@@ -2005,9 +2888,9 @@ Table&nbsp;1
 <section id="key-takeaways" class="slide level2">
 <h2>Key Takeaways</h2>
 <ul>
-<li><p>We demonstrated a complete ML workflow for epidemiological prediction (not <strong>causation</strong>) using R and tidymodels.</p></li>
+<li><p>Start with the question: <strong>description, prediction, or causal inference</strong>? Here we demonstrated a complete ML workflow for <strong>prediction</strong>, using R and tidymodels.</p></li>
 <li><p>The tidymodels framework provides a structured and safe workflow for building predictive models.</p></li>
-<li><p>Preprocessing is crucial step to ensure data quality and model performance.</p></li>
+<li><p>Preprocessing is a crucial step to ensure data quality and model performance.</p></li>
 <li><p>Cross-validation is essential for robustly tuning hyperparameters and avoiding overfitting.</p></li>
 <li><p>More complex models like XGBoost can outperform simpler models like LASSO, but at the cost of interpretability.</p></li>
 <li><p>Explainable AI methods like SHAP are vital for understanding and trusting complex “black box” models in a clinical context.</p></li>
@@ -2052,7 +2935,7 @@ Table&nbsp;1
 'autoAnimateDuration': 1,
 'autoAnimateUnmatched': true,
 'jumpToSlide': true,
-'menu': {"side":"left","useTextContentForMissingTitles":true,"markers":false,"loadIcons":false,"custom":[{"title":"Tools","icon":"<i class=\"fas fa-gear\"></i>","content":"<ul class=\"slide-menu-items\">\n<li class=\"slide-tool-item active\" data-item=\"0\"><a href=\"#\" onclick=\"RevealMenuToolHandlers.fullscreen(event)\"><kbd>f</kbd> Fullscreen</a></li>\n<li class=\"slide-tool-item\" data-item=\"1\"><a href=\"#\" onclick=\"RevealMenuToolHandlers.speakerMode(event)\"><kbd>s</kbd> Speaker View</a></li>\n<li class=\"slide-tool-item\" data-item=\"2\"><a href=\"#\" onclick=\"RevealMenuToolHandlers.overview(event)\"><kbd>o</kbd> Slide Overview</a></li>\n<li class=\"slide-tool-item\" data-item=\"3\"><a href=\"#\" onclick=\"RevealMenuToolHandlers.togglePdfExport(event)\"><kbd>e</kbd> PDF Export Mode</a></li>\n<li class=\"slide-tool-item\" data-item=\"4\"><a href=\"#\" onclick=\"RevealMenuToolHandlers.toggleScrollView(event)\"><kbd>r</kbd> Scroll View Mode</a></li>\n<li class=\"slide-tool-item\" data-item=\"5\"><a href=\"#\" onclick=\"RevealMenuToolHandlers.toggleChalkboard(event)\"><kbd>b</kbd> Toggle Chalkboard</a></li>\n<li class=\"slide-tool-item\" data-item=\"6\"><a href=\"#\" onclick=\"RevealMenuToolHandlers.toggleNotesCanvas(event)\"><kbd>c</kbd> Toggle Notes Canvas</a></li>\n<li class=\"slide-tool-item\" data-item=\"7\"><a href=\"#\" onclick=\"RevealMenuToolHandlers.downloadDrawings(event)\"><kbd>d</kbd> Download Drawings</a></li>\n<li class=\"slide-tool-item\" data-item=\"8\"><a href=\"#\" onclick=\"RevealMenuToolHandlers.keyboardHelp(event)\"><kbd>?</kbd> Keyboard Help</a></li>\n</ul>"}],"openButton":true},
+'menu': {"side":"left","useTextContentForMissingTitles":true,"markers":false,"loadIcons":false,"custom":[{"title":"Tools","icon":"\u003ci class=\"fas fa-gear\">\u003c/i>","content":"\u003cul class=\"slide-menu-items\">\n\u003cli class=\"slide-tool-item active\" data-item=\"0\">\u003ca href=\"#\" onclick=\"RevealMenuToolHandlers.fullscreen(event)\">\u003ckbd>f\u003c/kbd> Fullscreen\u003c/a>\u003c/li>\n\u003cli class=\"slide-tool-item\" data-item=\"1\">\u003ca href=\"#\" onclick=\"RevealMenuToolHandlers.speakerMode(event)\">\u003ckbd>s\u003c/kbd> Speaker View\u003c/a>\u003c/li>\n\u003cli class=\"slide-tool-item\" data-item=\"2\">\u003ca href=\"#\" onclick=\"RevealMenuToolHandlers.overview(event)\">\u003ckbd>o\u003c/kbd> Slide Overview\u003c/a>\u003c/li>\n\u003cli class=\"slide-tool-item\" data-item=\"3\">\u003ca href=\"#\" onclick=\"RevealMenuToolHandlers.togglePdfExport(event)\">\u003ckbd>e\u003c/kbd> PDF Export Mode\u003c/a>\u003c/li>\n\u003cli class=\"slide-tool-item\" data-item=\"4\">\u003ca href=\"#\" onclick=\"RevealMenuToolHandlers.toggleScrollView(event)\">\u003ckbd>r\u003c/kbd> Scroll View Mode\u003c/a>\u003c/li>\n\u003cli class=\"slide-tool-item\" data-item=\"5\">\u003ca href=\"#\" onclick=\"RevealMenuToolHandlers.toggleChalkboard(event)\">\u003ckbd>b\u003c/kbd> Toggle Chalkboard\u003c/a>\u003c/li>\n\u003cli class=\"slide-tool-item\" data-item=\"6\">\u003ca href=\"#\" onclick=\"RevealMenuToolHandlers.toggleNotesCanvas(event)\">\u003ckbd>c\u003c/kbd> Toggle Notes Canvas\u003c/a>\u003c/li>\n\u003cli class=\"slide-tool-item\" data-item=\"7\">\u003ca href=\"#\" onclick=\"RevealMenuToolHandlers.downloadDrawings(event)\">\u003ckbd>d\u003c/kbd> Download Drawings\u003c/a>\u003c/li>\n\u003cli class=\"slide-tool-item\" data-item=\"8\">\u003ca href=\"#\" onclick=\"RevealMenuToolHandlers.keyboardHelp(event)\">\u003ckbd>?\u003c/kbd> Keyboard Help\u003c/a>\u003c/li>\n\u003c/ul>"}],"openButton":true,"openButtonLabel":"Slide menu"},
 'chalkboard': {"buttons":true},
 'smaller': false,
  
@@ -2346,7 +3229,8 @@ Table&nbsp;1
               return filterRegex.test(href) || localhostRegex.test(href) || mailtoRegex.test(href);
           }
           // Inspect non-navigation links and adorn them if external
-         var links = window.document.querySelectorAll('a[href]:not(.nav-link):not(.navbar-brand):not(.toc-action):not(.sidebar-link):not(.sidebar-item-toggle):not(.pagination-link):not(.no-external):not([aria-hidden]):not(.dropdown-item):not(.quarto-navigation-tool):not(.about-link)');
+          window.quartoDecorateExternalLinks = function (root) {
+         var links = (root || window.document).querySelectorAll('a[href]:not(.nav-link):not(.navbar-brand):not(.toc-action):not(.sidebar-link):not(.sidebar-item-toggle):not(.pagination-link):not(.no-external):not([aria-hidden]):not(.dropdown-item):not(.quarto-navigation-tool):not(.about-link)');
           for (var i=0; i<links.length; i++) {
             const link = links[i];
             if (!isInternal(link.href)) {
@@ -2355,8 +3239,69 @@ Table&nbsp;1
               if (link.dataset.originalHref !== undefined) {
                 link.href = link.dataset.originalHref;
               }
+              if (!link.classList.contains('no-external-icon')) {
+              }
             }
           }
+          };
+          window.quartoDecorateExternalLinks(window.document);
+        // Esc closes the popup (WCAG 1.4.13) and focus leaving both trigger and
+        // popup closes it (WCAG 2.4.11); tippy handles neither for interactive popups.
+        const hideOnEscAndFocusOut = {
+          name: 'hideOnEscAndFocusOut',
+          defaultValue: true,
+          fn(instance) {
+            const dismiss = () => {
+              // A show scheduled by the trigger delay would otherwise reopen it
+              instance.clearDelayTimeouts();
+              instance.hide();
+            };
+            const onKeyDown = (event) => {
+              if (event.key !== 'Escape') {
+                return;
+              }
+              // Keep Esc from also reaching page handlers (e.g. reveal.js overview),
+              // except an open reveal.js slide menu, which Esc should close too.
+              // The menu handles keys only when its keyboard option is on.
+              const menuHandlesEsc = window.Reveal?.getPlugin?.('menu')?.isOpen() &&
+                window.Reveal.getConfig().menu?.keyboard !== false;
+              if (!menuHandlesEsc) {
+                event.stopPropagation();
+              }
+              if (instance.popper.contains(window.document.activeElement)) {
+                // Disabled while refocusing so the focus trigger does not reopen it
+                instance.disable();
+                instance.reference.focus();
+                instance.enable();
+              }
+              dismiss();
+            };
+            const onFocusOut = (event) => {
+              const target = event.relatedTarget;
+              if (target && !instance.reference.contains(target) &&
+                  !instance.popper.contains(target)) {
+                dismiss();
+              }
+            };
+            // On the trigger too: a click trigger (code-annotations: select) has no
+            // blur handling. Attached for the instance's lifetime so leaving the
+            // trigger also cancels a show still pending on the trigger delay.
+            instance.reference.addEventListener('focusout', onFocusOut);
+            return {
+              onShow() {
+                window.document.addEventListener('keydown', onKeyDown, true);
+                instance.popper.addEventListener('focusout', onFocusOut);
+              },
+              onHide() {
+                window.document.removeEventListener('keydown', onKeyDown, true);
+                instance.popper.removeEventListener('focusout', onFocusOut);
+              },
+              onDestroy() {
+                instance.reference.removeEventListener('focusout', onFocusOut);
+              },
+            };
+          },
+        };
         function tippyHover(el, contentFn, onTriggerFn, onUntriggerFn) {
           const config = {
             allowHTML: true,
@@ -2370,6 +3315,7 @@ Table&nbsp;1
             interactiveBorder: 10,
             theme: 'light-border',
             placement: 'bottom-start',
+            plugins: [hideOnEscAndFocusOut],
           };
           if (contentFn) {
             config.content = contentFn;
